@@ -1,0 +1,96 @@
+@model ConfigurationModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = "Search Keyword Tracker - Settings";
+}
+
+<form asp-controller="SearchKeywordTracker" asp-action="Configure" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            Search Keyword Tracker
+        </h1>
+        <div class="float-right">
+            <button type="submit" name="save" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Save
+            </button>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="form-horizontal">
+            <div class="cards-group">
+                <div class="card card-default">
+                    <div class="card-header">
+                        General settings
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="Enabled" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="Enabled" />
+                                <span asp-validation-for="Enabled"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="EnableLogging" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="EnableLogging" />
+                                <span asp-validation-for="EnableLogging"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">
+                        Monthly Excel report
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="EnableMonthlyScheduledReport" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="EnableMonthlyScheduledReport" />
+                                <span asp-validation-for="EnableMonthlyScheduledReport"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="IgnoreGuestCustomers" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="IgnoreGuestCustomers" />
+                                <span asp-validation-for="IgnoreGuestCustomers"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="ReportFolder" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="ReportFolder" placeholder="SearchReports (relative to ~/App_Data), or an absolute path" />
+                                <span asp-validation-for="ReportFolder"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="RetentionDays" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="RetentionDays" />
+                                <span asp-validation-for="RetentionDays"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,636 @@
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
+using Nop.Core;
+using Nop.Core.CustomCode.Domain.Customers;
+using Nop.Core.Domain.Common;
+using Nop.Core.Domain.Customers;
+using Nop.Services.Attributes;
+using Nop.Services.Common;
+using Nop.Services.CustomCode.Customers;
+using Nop.Services.Customers;
+using Nop.Services.Helpers;
+using Nop.Services.Messages;
+using Nop.Services.Security;
+using Nop.Services.Media;
+using Nop.Web.Areas.Admin.Controllers;
+using Nop.Web.Areas.Admin.CustomCode.Factories;
+using Nop.Web.Areas.Admin.CustomCode.Models.ContactPerson;
+using Nop.Web.Areas.Admin.CustomCode.Models.Customers;
+using Nop.Web.Areas.Admin.Infrastructure.Mapper.Extensions;
+using Nop.Web.Areas.Admin.Models.Customers;
+using Nop.Web.Framework;
+using Nop.Web.Framework.Controllers;
+using Nop.Web.Framework.Models.Extensions;
+using Nop.Web.Framework.Mvc.Filters;
+
+namespace Nop.Web.Areas.Admin.CustomCode.Controllers;
+
+[AutoValidateAntiforgeryToken]
+public class ContactPersonController : BaseAdminController
+{
+    private readonly IContactPersonModelFactory _contactPersonModelfactory;
+    private readonly IContactPersonService _contactPersonService;
+    private readonly IContactPersonAddressService _contactPersonAddressService;
+    protected readonly INotificationService _notificationService;
+    protected readonly IAttributeParser<AddressAttribute, AddressAttributeValue> _addressAttributeParser;
+    protected readonly IPictureService _pictureService;
+    public ContactPersonController(IContactPersonModelFactory contactPersonModelfactory,
+        IContactPersonService  contactPersonService,
+        IContactPersonAddressService contactPersonAddressService,
+        IPictureService pictureService,
+        INotificationService  notificationService,
+        IAttributeParser<AddressAttribute, AddressAttributeValue>  addressAttributeParser)
+    {
+        _contactPersonModelfactory = contactPersonModelfactory;
+        _contactPersonService = contactPersonService;
+        _contactPersonAddressService = contactPersonAddressService;
+        _pictureService = pictureService;
+        _notificationService= notificationService;
+        _addressAttributeParser= addressAttributeParser;
+    }
+
+    public async Task<IActionResult> AddressEdit(int contactPersonId, int addressId)
+    {
+        if (contactPersonId <= 0 || addressId <= 0)
+            return RedirectToAction("List");
+
+        var contactPerson = await _contactPersonService.GetByIdAsync(contactPersonId);
+        if (contactPerson == null)
+            return RedirectToAction("List");
+
+        var address = await _contactPersonAddressService.GetByIdAsync(addressId);
+        if (address == null || address.ContactPersonId != contactPersonId)
+            return RedirectToAction("Edit", new { id = contactPersonId });
+
+        var model = await _contactPersonModelfactory.PrepareContactPersonAddressModelAsync(
+            new ContactPersonAddressModel(),
+            contactPerson,
+            address);
+
+        return View("~/Areas/Admin/CustomCode/Views/Customers/AddressEdit.cshtml", model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddressEdit(ContactPersonAddressModel model, IFormCollection form)
+    {
+        if (model == null)
+            return RedirectToAction("List");
+
+        var contactPerson = await _contactPersonService.GetByIdAsync(model.ContactPersonId);
+        if (contactPerson == null)
+            return RedirectToAction("List");
+
+        var address = await _contactPersonAddressService.GetByIdAsync(model.Id);
+        if (address == null || address.ContactPersonId != model.ContactPersonId)
+            return RedirectToAction("Edit", new { id = model.ContactPersonId });
+
+        // parse custom attributes
+        var customAttributes = await _addressAttributeParser
+            .ParseCustomAttributesAsync(form, NopCommonDefaults.AddressAttributeControlName);
+
+        var warnings = await _addressAttributeParser.GetAttributeWarningsAsync(customAttributes);
+        foreach (var warning in warnings)
+            ModelState.AddModelError(string.Empty, warning);
+
+        if (ModelState.IsValid)
+        {
+            address.Email = model.Address?.Email;
+            address.Company = model.Address?.Company;
+            address.CountryId = model.Address?.CountryId;
+            address.StateProvinceId = model.Address?.StateProvinceId;
+            address.County = model.Address?.County;
+            address.City = model.Address?.City;
+            address.Address1 = model.Address?.Address1;
+            address.Address2 = model.Address?.Address2;
+            address.PhoneNumber = model.Address?.PhoneNumber;
+            address.FaxNumber = model.Address?.FaxNumber;
+            address.UpdatedOnUtc = DateTime.UtcNow;
+
+            if (address.CountryId == 0)
+                address.CountryId = null;
+
+            if (address.StateProvinceId == 0)
+                address.StateProvinceId = null;
+
+            await _contactPersonAddressService.UpdateAsync(address);
+
+            _notificationService.SuccessNotification("Address updated successfully");
+
+            return RedirectToAction("Edit", new { id = model.ContactPersonId });
+        }
+
+        // reload model on error
+        model = await _contactPersonModelfactory.PrepareContactPersonAddressModelAsync(
+            model,
+            contactPerson,
+            address,
+            true);
+
+        return View(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddressDelete(int contactPersonId, int addressId)
+    {
+        if (contactPersonId <= 0 || addressId <= 0)
+            return BadRequest();
+
+        var address = await _contactPersonAddressService.GetByIdAsync(addressId);
+        if (address == null || address.ContactPersonId != contactPersonId)
+            return NotFound();
+
+        await _contactPersonAddressService.DeleteAsync(address);
+
+        _notificationService.SuccessNotification("Address deleted successfully");
+
+        return Json(new { success = true });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id)
+    {
+        if (id <= 0)
+            return RedirectToAction("List");
+
+        var entity = await _contactPersonService.GetByIdAsync(id);
+        if (entity == null)
+            return RedirectToAction("List");
+
+        await _contactPersonService.DeleteAsync(entity);
+
+        _notificationService.SuccessNotification("Contact person deleted successfully");
+
+        return RedirectToAction("List");
+    }
+
+    public IActionResult List()
+    {
+        return View("~/Areas/Admin/CustomCode/Views/Customers/List.cshtml", new ContactPersonSearchModel());
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> List(ContactPersonSearchModel searchModel)
+    {
+        var model = await _contactPersonModelfactory.PrepareListModelAsync(searchModel);
+        return Json(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteSelected(ICollection<int> selectedIds)
+    {
+        if (selectedIds == null || !selectedIds.Any())
+            return NoContent();
+
+        foreach (var itemId in selectedIds)
+        {
+            var entity = await _contactPersonService.GetByIdAsync(itemId);
+            if (entity != null)
+            {
+                await _contactPersonService.DeleteAsync(entity);
+            }
+        }
+
+        _notificationService.SuccessNotification("Contact person(s) deleted successfully");
+
+        return Json(new { success = true });
+    }
+
+
+    [CheckPermission(StandardPermission.Customers.CUSTOMERS_CREATE_EDIT_DELETE)]
+    public virtual async Task<IActionResult> Create()
+    {
+        var model = await _contactPersonModelfactory.PrepareContactPersonModelAsync(
+            new ContactPersonModel(),
+            null);
+         
+        return View("~/Areas/Admin/CustomCode/Views/Customers/Create.cshtml", model);
+    }
+
+
+    [HttpPost, ParameterBasedOnFormName("save-continue", "continueEditing")]
+    [FormValueRequired("save", "save-continue")]     
+    [ValidateAntiForgeryToken]
+    public virtual async Task<IActionResult> Create(ContactPersonModel model, bool continueEditing, IFormFile imageFile)
+    {
+        if (model == null)
+            return RedirectToAction("List");
+
+        if (!ModelState.IsValid)
+        {
+            return View("~/Areas/Admin/CustomCode/Views/Customers/Create.cshtml", model);
+        }
+
+        // MAP model → entity
+        var entity = new ContactPerson
+        {
+            Name = model.Name,
+            ZipPostalCode = model.ZipPostalCode,
+            Active = model.Active,
+            CreatedOnUtc = DateTime.UtcNow,
+            UpdatedOnUtc = DateTime.UtcNow
+        };
+
+        // SAVE to DB
+        await _contactPersonService.InsertAsync(entity);
+
+        // handle image upload
+        if (imageFile != null && imageFile.Length > 0)
+        {
+            var picture = await _pictureService.InsertPictureAsync(imageFile, imageFile.FileName);
+            if (picture != null)
+            {
+                entity.PictureId = picture.Id;
+                await _contactPersonService.UpdateAsync(entity);
+
+                // update SEO filename
+                await _pictureService.SetSeoFilenameAsync(picture.Id, await _pictureService.GetPictureSeNameAsync(entity.Name));
+            }
+        }
+
+        _notificationService.SuccessNotification("Contact person created successfully");
+
+        // SAVE & CONTINUE logic
+        if (continueEditing)
+            return RedirectToAction("Edit", new { id = entity.Id });
+
+        return RedirectToAction("List");
+    }
+
+    //public async Task<IActionResult> Edit(int id)
+    //{
+    //    var entity = await _contactPersonService.GetByIdAsync(id);
+
+    //    var model = await _contactPersonModelfactory.PrepareContactPersonModelAsync(null, entity);
+
+    //    return View("~/Areas/Admin/CustomCode/Views/Customers/Edit.cshtml", model);
+    //}
+
+    public async Task<IActionResult> Edit(int id)
+    {
+        var entity = await _contactPersonService.GetByIdAsync(id);
+
+        var model = await _contactPersonModelfactory.PrepareContactPersonModelAsync(null, entity);
+
+        model.ContactPersonAddressSearchModel = new ContactPersonAddressSearchModel
+        {
+            ContactPersonId = entity.Id
+        };
+
+        return View("~/Areas/Admin/CustomCode/Views/Customers/Edit.cshtml", model);
+    }
+
+    [HttpPost, ParameterBasedOnFormName("save-continue", "continueEditing")]
+    [FormValueRequired("save", "save-continue")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(ContactPersonModel model, bool continueEditing, IFormFile imageFile)
+    {
+        if (model == null)
+            return RedirectToAction("List");
+
+        var entity = await _contactPersonService.GetByIdAsync(model.Id);
+        if (entity == null)
+            return RedirectToAction("List");
+
+        var prevPictureId = entity.PictureId;
+
+        if (!ModelState.IsValid)
+        {
+            model = await _contactPersonModelfactory.PrepareContactPersonModelAsync(model, entity);
+            return View("~/Areas/Admin/CustomCode/Views/Customers/Edit.cshtml", model);
+        }
+
+        entity.Name = model.Name;
+        entity.ZipPostalCode = model.ZipPostalCode;
+        entity.Active = model.Active;
+
+        await _contactPersonService.UpdateAsync(entity);
+
+        // handle image upload
+        if (imageFile != null && imageFile.Length > 0)
+        {
+            var picture = await _pictureService.InsertPictureAsync(imageFile, imageFile.FileName);
+            if (picture != null)
+            {
+                entity.PictureId = picture.Id;
+                await _contactPersonService.UpdateAsync(entity);
+
+                // delete old picture if replaced
+                if (prevPictureId > 0 && prevPictureId != entity.PictureId)
+                {
+                    var prevPicture = await _pictureService.GetPictureByIdAsync(prevPictureId);
+                    if (prevPicture != null)
+                        await _pictureService.DeletePictureAsync(prevPicture);
+                }
+
+                // update SEO filename
+                await _pictureService.SetSeoFilenameAsync(picture.Id, await _pictureService.GetPictureSeNameAsync(entity.Name));
+            }
+        }
+
+        _notificationService.SuccessNotification("Contact person updated successfully");
+
+        if (continueEditing)
+            return RedirectToAction("Edit", new { id = entity.Id });
+
+        return RedirectToAction("List");
+    }
+
+    //public async Task<IActionResult> ContactPersonAddressList(ContactPersonAddressSearchModel searchModel)
+    //{
+    //    var addresses = await _contactPersonAddressService.GetByContactPersonIdAsync(searchModel.ContactPersonId);
+    
+    //    var model = new ContactPersonAddressListModel().PrepareToGrid(searchModel, addresses, () =>
+    //    {
+    //        return addresses.Select(x =>
+    //        {
+    //            var m = new AddressModel
+    //            {
+    //                Id = x.Id,
+    //                FirstName = x.FirstName,
+    //                LastName = x.LastName,
+    //                Email = x.Email,
+    //                PhoneNumber = x.PhoneNumber,
+    //                FaxNumber = x.FaxNumber,
+    //                AddressHtml = $"{x.Address1}, {x.City}, {x.ZipPostalCode}"
+    //            };
+    
+    //            return m;
+    //        });
+    //    });
+    
+    //    return Json(model);
+    //}
+
+    [HttpPost]
+    public async Task<IActionResult> ContactPersonAddressList(ContactPersonAddressSearchModel searchModel)
+    {
+        var addresses = await _contactPersonAddressService
+    .GetAllByContactPersonIdAsync(searchModel.ContactPersonId);
+
+        var pagedList = new PagedList<ContactPersonAddress>(addresses, searchModel.Page - 1, searchModel.PageSize);
+
+        var model = new ContactPersonAddressListModel().PrepareToGrid(searchModel, pagedList, () =>
+        {
+            return addresses.Select(x => new ContactPersonAddressModel
+            {
+                Id = x.Id,
+                ContactPersonId = x.ContactPersonId,
+                FirstName = string.Empty,
+                LastName = string.Empty,
+                Email = x.Email,
+                PhoneNumber = x.PhoneNumber,
+                FaxNumber = x.FaxNumber,
+                AddressLine = x.Address1,
+                AddressHtml = $"{x.Address1}, {x.City}"
+            });
+        });
+
+        return Json(model);
+    }
+
+
+    public virtual async Task<IActionResult> AddressCreate(int contactPersonId)
+    {
+        if (contactPersonId <= 0)
+            return RedirectToAction("List");
+
+        var contactPerson = await _contactPersonService.GetByIdAsync(contactPersonId);
+        if (contactPerson == null)
+            return RedirectToAction("List");
+
+        var model = await _contactPersonModelfactory.PrepareContactPersonAddressModelAsync(
+            new ContactPersonAddressModel(),
+            contactPerson,
+            null);
+
+        return View("~/Areas/Admin/CustomCode/Views/Customers/AddressCreate.cshtml", model);
+    }
+
+     
+    [HttpPost]
+    public virtual async Task<IActionResult> AddressCreate(ContactPersonAddressModel model, IFormCollection form)
+    {
+        if (model == null)
+            return RedirectToAction("List");
+
+        var contactPerson = await _contactPersonService.GetByIdAsync(model.ContactPersonId);
+        if (contactPerson == null)
+            return RedirectToAction("List");
+
+        // parse custom attributes (if you added address attributes like nopCommerce)
+        var customAttributes = await _addressAttributeParser
+            .ParseCustomAttributesAsync(form, NopCommonDefaults.AddressAttributeControlName);
+
+        var warnings = await _addressAttributeParser.GetAttributeWarningsAsync(customAttributes);
+
+        foreach (var warning in warnings)
+            ModelState.AddModelError(string.Empty, warning);
+
+        if (ModelState.IsValid)
+        {
+           // var address = model.Address.ToEntity<ContactPersonAddress>();
+
+            var address = new ContactPersonAddress
+            {
+                ContactPersonId = contactPerson.Id,
+                Email = model.Address?.Email,
+                Company = model.Address?.Company,
+                CountryId = model.Address?.CountryId,
+                StateProvinceId = model.Address?.StateProvinceId,
+                County = model.Address?.County,
+                City = model.Address?.City,
+                Address1 = model.Address?.Address1,
+                Address2 = model.Address?.Address2,
+                PhoneNumber = model.Address?.PhoneNumber,
+                FaxNumber = model.Address?.FaxNumber,
+                CreatedOnUtc = DateTime.UtcNow,
+                UpdatedOnUtc = DateTime.UtcNow
+            };
+
+            if (address.CountryId == 0)
+                address.CountryId = null;
+
+            if (address.StateProvinceId == 0)
+                address.StateProvinceId = null;
+
+            await _contactPersonAddressService.InsertAsync(address);
+
+            _notificationService.SuccessNotification("Address added successfully");
+            
+            //return RedirectToAction("~/Areas/Admin/CustomCode/Views/Customers/AddressEdit.cshtml", new
+            //{
+            //    addressId = address.Id,
+            //    contactPersonId = model.ContactPersonId
+            //});
+
+            return RedirectToAction("Edit", "ContactPerson", new { id = model.ContactPersonId });
+        }
+
+        // reload model on error
+        model = await _contactPersonModelfactory.PrepareContactPersonAddressModelAsync(
+            model,
+            contactPerson,
+            null,
+            true);
+
+        return View(model);
+    }
+
+    //[HttpPost, ParameterBasedOnFormName("save-continue", "continueEditing")]
+    //[FormValueRequired("save", "save-continue")]
+    //[CheckPermission(StandardPermission.Customers.CUSTOMERS_CREATE_EDIT_DELETE)]
+    //public virtual async Task<IActionResult> Create(CustomerModel model, bool continueEditing, IFormCollection form)
+    //{
+    //    if (!string.IsNullOrWhiteSpace(model.Email) && await _customerService.GetCustomerByEmailAsync(model.Email) != null)
+    //        ModelState.AddModelError(string.Empty, "Email is already registered");
+
+    //    if (!string.IsNullOrWhiteSpace(model.Username) && _customerSettings.UsernamesEnabled &&
+    //        await _customerService.GetCustomerByUsernameAsync(model.Username) != null)
+    //    {
+    //        ModelState.AddModelError(string.Empty, "Username is already registered");
+    //    }
+
+    //    //validate customer roles
+    //    var allCustomerRoles = await _customerService.GetAllCustomerRolesAsync(true);
+    //    var newCustomerRoles = new List<CustomerRole>();
+    //    foreach (var customerRole in allCustomerRoles)
+    //        if (model.SelectedCustomerRoleIds.Contains(customerRole.Id))
+    //            newCustomerRoles.Add(customerRole);
+    //    var customerRolesError = await ValidateCustomerRolesAsync(newCustomerRoles, new List<CustomerRole>());
+    //    if (!string.IsNullOrEmpty(customerRolesError))
+    //    {
+    //        ModelState.AddModelError(string.Empty, customerRolesError);
+    //        _notificationService.ErrorNotification(customerRolesError);
+    //    }
+
+    //    // Ensure that valid email address is entered if Registered role is checked to avoid registered customers with empty email address
+    //    if (newCustomerRoles.Any() && newCustomerRoles.FirstOrDefault(c => c.SystemName == NopCustomerDefaults.RegisteredRoleName) != null &&
+    //        !CommonHelper.IsValidEmail(model.Email))
+    //    {
+    //        ModelState.AddModelError(string.Empty, await _localizationService.GetResourceAsync("Admin.Customers.Customers.ValidEmailRequiredRegisteredRole"));
+
+    //        _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.ValidEmailRequiredRegisteredRole"));
+    //    }
+
+    //    //custom customer attributes
+    //    var customerAttributesXml = await ParseCustomCustomerAttributesAsync(form);
+    //    if (newCustomerRoles.Any() && newCustomerRoles.FirstOrDefault(c => c.SystemName == NopCustomerDefaults.RegisteredRoleName) != null)
+    //    {
+    //        var customerAttributeWarnings = await _customerAttributeParser.GetAttributeWarningsAsync(customerAttributesXml);
+    //        foreach (var error in customerAttributeWarnings)
+    //        {
+    //            ModelState.AddModelError(string.Empty, error);
+    //        }
+    //    }
+
+    //    if (ModelState.IsValid)
+    //    {
+    //        //fill entity from model
+    //        var customer = model.ToEntity<Customer>();
+    //        var currentStore = await _storeContext.GetCurrentStoreAsync();
+
+    //        customer.CustomerGuid = Guid.NewGuid();
+    //        customer.CreatedOnUtc = DateTime.UtcNow;
+    //        customer.LastActivityDateUtc = DateTime.UtcNow;
+    //        customer.RegisteredInStoreId = currentStore.Id;
+
+    //        //form fields
+    //        if (_dateTimeSettings.AllowCustomersToSetTimeZone)
+    //            customer.TimeZoneId = model.TimeZoneId;
+    //        if (_customerSettings.GenderEnabled)
+    //            customer.Gender = model.Gender;
+    //        if (_customerSettings.FirstNameEnabled)
+    //            customer.FirstName = model.FirstName;
+    //        if (_customerSettings.LastNameEnabled)
+    //            customer.LastName = model.LastName;
+    //        if (_customerSettings.DateOfBirthEnabled)
+    //            customer.DateOfBirth = model.DateOfBirth;
+    //        if (_customerSettings.CompanyEnabled)
+    //            customer.Company = model.Company;
+    //        if (_customerSettings.StreetAddressEnabled)
+    //            customer.StreetAddress = model.StreetAddress;
+    //        if (_customerSettings.StreetAddress2Enabled)
+    //            customer.StreetAddress2 = model.StreetAddress2;
+    //        if (_customerSettings.ZipPostalCodeEnabled)
+    //            customer.ZipPostalCode = model.ZipPostalCode;
+    //        if (_customerSettings.CityEnabled)
+    //            customer.City = model.City;
+    //        if (_customerSettings.CountyEnabled)
+    //            customer.County = model.County;
+    //        if (_customerSettings.CountryEnabled)
+    //            customer.CountryId = model.CountryId;
+    //        if (_customerSettings.CountryEnabled && _customerSettings.StateProvinceEnabled)
+    //            customer.StateProvinceId = model.StateProvinceId;
+    //        if (_customerSettings.PhoneEnabled)
+    //            customer.Phone = model.Phone;
+    //        if (_customerSettings.FaxEnabled)
+    //            customer.Fax = model.Fax;
+    //        customer.CustomCustomerAttributesXML = customerAttributesXml;
+
+    //        await _customerService.InsertCustomerAsync(customer);
+
+    //        //password
+    //        if (!string.IsNullOrWhiteSpace(model.Password))
+    //        {
+    //            var changePassRequest = new ChangePasswordRequest(model.Email, false, _customerSettings.DefaultPasswordFormat, model.Password);
+    //            var changePassResult = await _customerRegistrationService.ChangePasswordAsync(changePassRequest);
+    //            if (!changePassResult.Success)
+    //            {
+    //                foreach (var changePassError in changePassResult.Errors)
+    //                    _notificationService.ErrorNotification(changePassError);
+    //            }
+    //        }
+
+    //        //customer roles
+    //        foreach (var customerRole in newCustomerRoles)
+    //        {
+    //            //ensure that the current customer cannot add to "Administrators" system role if he's not an admin himself
+    //            if (customerRole.SystemName == NopCustomerDefaults.AdministratorsRoleName && !await _customerService.IsAdminAsync(await _workContext.GetCurrentCustomerAsync()))
+    //                continue;
+
+    //            await _customerService.AddCustomerRoleMappingAsync(new CustomerCustomerRoleMapping { CustomerId = customer.Id, CustomerRoleId = customerRole.Id });
+    //        }
+
+    //        await _customerService.UpdateCustomerAsync(customer);
+
+    //        //ensure that a customer with a vendor associated is not in "Administrators" role
+    //        //otherwise, he won't have access to other functionality in admin area
+    //        if (await _customerService.IsAdminAsync(customer) && customer.VendorId > 0)
+    //        {
+    //            customer.VendorId = 0;
+    //            await _customerService.UpdateCustomerAsync(customer);
+
+    //            _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.AdminCouldNotbeVendor"));
+    //        }
+
+    //        //ensure that a customer in the Vendors role has a vendor account associated.
+    //        //otherwise, he will have access to ALL products
+    //        if (await _customerService.IsVendorAsync(customer) && customer.VendorId == 0)
+    //        {
+    //            var vendorRole = await _customerService.GetCustomerRoleBySystemNameAsync(NopCustomerDefaults.VendorsRoleName);
+    //            await _customerService.RemoveCustomerRoleMappingAsync(customer, vendorRole);
+
+    //            _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.CannotBeInVendoRoleWithoutVendorAssociated"));
+    //        }
+
+    //        //activity log
+    //        await _customerActivityService.InsertActivityAsync("AddNewCustomer",
+    //            string.Format(await _localizationService.GetResourceAsync("ActivityLog.AddNewCustomer"), customer.Id), customer);
+    //        _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.Customers.Customers.Added"));
+
+    //        if (!continueEditing)
+    //            return RedirectToAction("List");
+
+    //        return RedirectToAction("Edit", new { id = customer.Id });
+    //    }
+
+    //    //prepare model
+    //    model = await _customerModelFactory.PrepareCustomerModelAsync(model, null, true);
+
+    //    //if we got this far, something failed, redisplay form
+    //    return View(model);
+    //}
+
+}
+

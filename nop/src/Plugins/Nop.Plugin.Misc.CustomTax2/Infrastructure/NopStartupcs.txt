@@ -1,0 +1,34 @@
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Nop.Core.Infrastructure;
+using Nop.Plugin.Misc.CustomTax.Services;
+using Nop.Services.Events;
+using Nop.Services.Tax.Events;
+using Nop.Core.Events;
+using Nop.Core.Domain.Orders;
+using Nop.Services.Common;
+using Nop.Services.Orders;
+
+namespace Nop.Plugin.Misc.CustomTax.Infrastructure;
+
+public class NopStartup : INopStartup
+{
+    public void ConfigureServices(IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // Register event consumers
+        services.AddScoped<IConsumer<TaxTotalCalculatedEvent>, CustomTaxEventConsumer>();
+        services.AddScoped<CustomTaxEventConsumer>();
+
+        // register order placed consumer to persist custom tax to orders
+        services.AddScoped<IConsumer<OrderPlacedEvent>, CustomTaxOrderPlacedConsumer>();
+        services.AddScoped<CustomTaxOrderPlacedConsumer>();
+    }
+
+    public void Configure(IApplicationBuilder application)
+    {
+    }
+
+    public int Order => 3000;
+}

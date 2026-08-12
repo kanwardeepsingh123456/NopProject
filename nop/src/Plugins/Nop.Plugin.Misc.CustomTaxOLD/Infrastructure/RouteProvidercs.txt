@@ -1,0 +1,45 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Nop.Web.Framework;
+using Nop.Web.Framework.Mvc.Routing;
+
+namespace Nop.Plugin.Misc.CustomTax.Infrastructure;
+
+/// <summary>
+/// Provides route registration for the Custom Tax plugin.
+/// This class maps plugin-specific URLs to controller actions in the admin area.
+/// </summary>
+/// <remarks>
+/// Used by nopCommerce startup pipeline to register custom routes.
+/// Ensures the Configure page of the Custom Tax plugin is accessible via a custom URL.
+/// </remarks>
+public class RouteProvider : IRouteProvider
+{
+    /// <summary>
+    /// Registers plugin routes into the application's endpoint routing system.
+    /// </summary>
+    /// <param name="endpointRouteBuilder">Endpoint route builder used to map routes</param>
+    public void RegisterRoutes(IEndpointRouteBuilder endpointRouteBuilder)
+    {
+        endpointRouteBuilder.MapControllerRoute(
+            name: "Plugin.Misc.CustomTax.Configure",
+            pattern: "Admin/CustomTax/Configure",
+            defaults: new
+            {
+                controller = "CustomTax",
+                action = "Configure",
+                area = AreaNames.ADMIN
+            });
+    }
+
+    /// <summary>
+    /// Gets the priority of route registration.
+    /// Lower values are registered first.
+    /// </summary>
+    public int Priority => 0;
+}

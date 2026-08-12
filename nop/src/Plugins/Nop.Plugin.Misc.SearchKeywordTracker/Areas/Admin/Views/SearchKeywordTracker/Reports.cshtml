@@ -1,0 +1,65 @@
+@model ReportSearchModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = "Search Keyword Tracker - Reports";
+    NopHtml.SetActiveMenuItemSystemName("Misc.SearchKeywordTracker.Reports");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        Search Keyword Reports
+    </h1>
+    <div class="float-right">
+        <form asp-controller="SearchKeywordTracker" asp-action="GenerateReportNow" method="post" style="display:inline">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-file-excel"></i>
+                Generate last month's report now
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="content">
+    <div class="form-horizontal">
+        <div class="cards-group">
+            <div class="card card-default">
+                <div class="card-header">
+                    Current month preview (matches the .xlsx export layout)
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Generated Excel files (e.g. <code>SearchKeywordReport_2026_07.xlsx</code>) are written monthly by the
+                        scheduled task to the folder configured on the Settings page.
+                    </p>
+                    @{
+                        var gridModel = new DataTablesModel
+                        {
+                            Name = "searchreport-grid",
+                            UrlRead = new DataUrl("ReportsList", "SearchKeywordTracker", null),
+                            Length = Model.PageSize,
+                            LengthMenu = Model.AvailablePageSizes,
+                            ColumnCollection = new List<ColumnProperty>
+                            {
+                                new ColumnProperty(nameof(ReportItemModel.Keyword))
+                                {
+                                    Title = "Keyword"
+                                },
+                                new ColumnProperty(nameof(ReportItemModel.SearchCount))
+                                {
+                                    Title = "Search Count",
+                                    Width = "150"
+                                },
+                                new ColumnProperty(nameof(ReportItemModel.CustomerEmails))
+                                {
+                                    Title = "Customer Emails"
+                                }
+                            }
+                        };
+                    }
+                    @await Html.PartialAsync("Table", gridModel)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

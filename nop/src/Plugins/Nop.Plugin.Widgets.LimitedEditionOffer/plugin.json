@@ -1,0 +1,11 @@
+{
+  "Group": "Widgets",
+  "FriendlyName": "Limited Edition Offer Carousel",
+  "SystemName": "Widgets.LimitedEditionOffer",
+  "Version": "1.00",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Limited Edition Offer Team",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Widgets.LimitedEditionOffer.dll",
+  "Description": "Displays a homepage carousel of products that currently have an active discount, with stock-status badges."
+}

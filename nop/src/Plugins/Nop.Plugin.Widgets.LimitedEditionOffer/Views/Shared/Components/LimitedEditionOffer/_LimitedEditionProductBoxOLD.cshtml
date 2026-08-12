@@ -1,0 +1,217 @@
+ @model Nop.Plugin.Widgets.LimitedEditionOffer.Models.LimitedEditionOfferProductModel
+
+ @using Nop.Web.Framework 
+
+@using Nop.Core.Domain.Orders
+@using Nop.Services.Localization
+@inject ILocalizationService LocalizationService
+
+
+@{
+    var product = Model.Product;
+
+    // NOTE: "NopRouteNames" (a static class of route-name constants) does not
+    // exist in every nopCommerce version - it was only added in some newer
+    // releases. The AJAX add-to-cart route itself has been registered under
+    // this literal name ("AddProductToCart-Catalog") for many major versions,
+    // so referencing it directly here is the more broadly-compatible option.
+    var addToCartLink = Url.RouteUrl(
+        "AddProductToCart-Catalog",
+        new
+        {
+            productId = Model.Product.Id,
+            shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart,
+            quantity = 1
+        });
+
+
+    var addToWishlistLink = Url.RouteUrl(
+        "AddProductToCart-Catalog",
+        new
+        {
+            productId = Model.Product.Id,
+            shoppingCartTypeId = (int)ShoppingCartType.Wishlist,
+            quantity = 1
+        });
+}
+
+
+
+<article class="product-item" data-productid="@Model.Product.Id">
+
+
+    <div class="picture">
+
+
+        <a href="@Url.RouteUrl("Product",
+             new { SeName = Model.Product.SeName })">
+
+
+            @{
+                var picture = Model.Product.PictureModels.FirstOrDefault();
+            }
+
+
+            @if (picture != null)
+            {
+                <img src="@picture.ImageUrl"
+                     alt="@picture.AlternateText"
+                     title="@picture.Title" />
+            }
+
+
+        </a>
+
+
+
+        @if (!Model.Product.ProductPrice.DisableWishlistButton)
+        {
+
+            <button type="button"
+                    class="button-2 add-to-wishlist-button"
+                    title="Add to wishlist"
+                    onclick="AjaxCart.addproducttocart_catalog('@addToWishlistLink');return false;">
+            </button>
+
+        }
+
+
+    </div>
+
+
+
+
+    <div class="details">
+
+
+        <h2 class="product-title">
+
+            <a href="@Url.RouteUrl("Product",
+                 new { SeName = Model.Product.SeName })">
+
+                @Model.Product.Name
+
+            </a>
+
+        </h2>
+
+
+
+
+        @if (Model.Product.ReviewOverviewModel.AllowCustomerReviews)
+        {
+
+            var ratingPercent = 0;
+
+
+            if (Model.Product.ReviewOverviewModel.TotalReviews > 0)
+            {
+                ratingPercent =
+                ((Model.Product.ReviewOverviewModel.RatingSum * 100)
+                / Model.Product.ReviewOverviewModel.TotalReviews) / 5;
+            }
+
+
+            <div class="product-rating-box">
+
+                <div class="rating">
+
+                    <div style="width:@ratingPercent%"></div>
+
+                </div>
+
+            </div>
+
+        }
+
+
+
+
+        @if (!string.IsNullOrEmpty(Model.Product.ShortDescription))
+        {
+
+            <div class="description">
+
+                @Html.Raw(Model.Product.ShortDescription)
+
+            </div>
+
+        }
+
+
+
+
+
+        <div class="prices">
+
+
+            @if (!string.IsNullOrEmpty(Model.Product.ProductPrice.OldPrice))
+            {
+
+                <span class="price old-price">
+                    @Model.Product.ProductPrice.OldPrice
+                </span>
+
+            }
+
+
+
+            <span class="price actual-price">
+                @Model.Product.ProductPrice.Price
+            </span>
+
+
+        </div>
+
+
+
+
+
+        @if (Model.StockStatus != null)
+        {
+
+            <div class="stock-status @Model.StockStatus.CssClass">
+
+
+                <span class="stock-status-dot"></span>
+
+
+                @Model.StockStatus.Text
+
+
+            </div>
+
+        }
+
+
+
+
+
+        <div class="buttons">
+
+
+            @if (!Model.Product.ProductPrice.DisableBuyButton)
+            {
+
+
+                <button type="button"
+                        class="button-2 product-box-add-to-cart-button"
+                        onclick="AjaxCart.addproducttocart_catalog('@addToCartLink');return false;">
+
+
+                    @await LocalizationService.GetResourceAsync("ShoppingCart.AddToCart")
+
+
+                </button>
+
+
+            }
+
+
+        </div>
+
+
+    </div>
+
+
+</article>

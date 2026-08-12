@@ -1,0 +1,10 @@
+﻿ @model Nop.Plugin.Misc.CustomTax.Models.CustomTaxResultModel
+
+<tr class="custom-tax-row">
+    <td class="cart-total-left">
+        <label>@T("Plugins.Misc.CustomTax.Totals.CustomTax"):</label>
+    </td>
+    <td class="cart-total-right">
+        <span>@Model.CustomTaxAmount.ToString("C")</span>
+    </td>
+</tr>

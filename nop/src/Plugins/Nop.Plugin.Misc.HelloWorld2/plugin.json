@@ -1,0 +1,10 @@
+﻿{
+  "Group": "Misc",
+  "FriendlyName": "Hello World 2 Plugin",
+  "SystemName": "Nop.Plugin.Misc.HelloWorld2",
+  "Version": "1.00",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Kanwardeep",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.HelloWorld2.dll"
+}

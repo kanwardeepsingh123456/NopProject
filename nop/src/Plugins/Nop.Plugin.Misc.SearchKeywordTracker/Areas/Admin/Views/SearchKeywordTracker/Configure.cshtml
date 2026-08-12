@@ -1,0 +1,229 @@
+@model ConfigurationModel
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@inject Nop.Web.Framework.UI.INopHtmlHelper NopHtml
+@{
+    Layout = "_AdminLayout";    
+    ViewBag.PageTitle = await localizationService.GetResourceAsync(
+        "Plugins.Misc.SearchKeywordTracker.Fields.SearchKeywordTrackerSettings");
+        
+    NopHtml.SetActiveMenuItemSystemName("SearchKeywordTracker");
+}
+
+<form asp-controller="SearchKeywordTracker" asp-action="Configure" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @await localizationService.GetResourceAsync(
+                            "Plugins.Misc.SearchKeywordTracker.Fields.SearchKeywordTracker")
+        </h1>
+        <div class="float-right">
+            <button type="submit" name="save" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                @await localizationService.GetResourceAsync("Admin.Common.Save")
+            </button>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="form-horizontal">
+            <div class="cards-group">
+                <div class="card card-default">
+                    <div class="card-header">
+                      @await localizationService.GetResourceAsync(
+                            "Plugins.Misc.SearchKeywordTracker.Fields.GeneralSettings")
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="Enabled" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="Enabled" />
+                                <span asp-validation-for="Enabled"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="EnableLogging" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="EnableLogging" />
+                                <span asp-validation-for="EnableLogging"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">
+                       @await localizationService.GetResourceAsync(
+                            "Plugins.Misc.SearchKeywordTracker.Fields.MonthlyExcelReport")
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="EnableMonthlyScheduledReport" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="EnableMonthlyScheduledReport" />
+                                <span asp-validation-for="EnableMonthlyScheduledReport"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="IgnoreGuestCustomers" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="IgnoreGuestCustomers" />
+                                <span asp-validation-for="IgnoreGuestCustomers"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="ReportFolder" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="ReportFolder" />
+                                <span asp-validation-for="ReportFolder"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="RetentionDays" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="RetentionDays" />
+                                <span asp-validation-for="RetentionDays"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+    <div class="card-header">
+        @await localizationService.GetResourceAsync(
+                            "Plugins.Misc.SearchKeywordTracker.Fields.ManualFileDownload")
+    </div>
+
+    <div class="card-body">
+
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="EnableManualFileDownload" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="EnableManualFileDownload" />
+                <span asp-validation-for="EnableManualFileDownload"></span>
+            </div>
+        </div>
+
+
+        <div id="pnlManualDownloadOptions" style="display:none;">
+
+            <div class="form-group row">
+                <div class="col-md-3">
+                    <nop-label asp-for="DownloadRangeTypeId" />
+                </div>
+                <div class="col-md-9">
+                    <select asp-for="DownloadRangeTypeId"
+                            asp-items="Model.DownloadRangeTypes"
+                            id="DownloadRangeTypeId"
+                            class="form-control">
+                    </select>
+                </div>
+            </div>
+
+
+            <div id="pnlCustomDateRange" style="display:none;">
+
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-label asp-for="ManualFromDate" />
+                    </div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="ManualFromDate" />
+                        <span asp-validation-for="ManualFromDate"></span>
+                    </div>
+                </div>
+
+
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-label asp-for="ManualToDate" />
+                    </div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="ManualToDate" />
+                        <span asp-validation-for="ManualToDate"></span>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-md-3">
+                    <nop-label asp-for="DownloadFolderPath" />
+                </div>
+                <div class="col-md-9">
+                    <nop-editor asp-for="DownloadFolderPath" />
+                    <span asp-validation-for="DownloadFolderPath"></span>
+                </div>
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-md-9 offset-md-3">
+                    <button type="submit"
+                            id="btnDownloadReport"
+                            name="downloadReport"
+                            formaction="@Url.Action("DownloadReport")"
+                            class="btn btn-primary">
+
+                        <i class="fas fa-download"></i>
+
+                        @await localizationService.GetResourceAsync(
+                            "Plugins.Misc.SearchKeywordTracker.Fields.DownloadReport")
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+
+
+<script>
+    $(function () {
+        function toggleManualDownloadPanel() {
+            if ($('#EnableManualFileDownload').is(':checked')) {
+                $('#pnlManualDownloadOptions').show();
+            } else {
+                $('#pnlManualDownloadOptions').hide();
+            }
+        }
+
+        function toggleCustomDateRangePanel() {
+            var selected = $('#DownloadRangeTypeId').val();
+            if (selected === '4') {
+                $('#pnlCustomDateRange').show();
+            } else {
+                $('#pnlCustomDateRange').hide();
+            }
+        }
+
+        toggleManualDownloadPanel();
+        toggleCustomDateRangePanel();
+
+        $('#EnableManualFileDownload').on('click change', toggleManualDownloadPanel);
+        $('#DownloadRangeTypeId').on('change', toggleCustomDateRangePanel);
+    });
+</script>
+</form>

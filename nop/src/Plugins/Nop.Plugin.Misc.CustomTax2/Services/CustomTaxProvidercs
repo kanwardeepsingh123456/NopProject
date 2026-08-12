@@ -1,0 +1,77 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Nop.Plugin.Misc.CustomTax.Domain;
+using Nop.Services.Plugins;
+using Nop.Services.Tax;
+using Nop.Services.Orders;
+
+namespace Nop.Plugin.Misc.CustomTax.Services;
+
+public class CustomTaxProvider : BasePlugin, ITaxProvider
+{
+    private readonly CustomTaxSettings _settings;
+    private readonly IOrderTotalCalculationService _orderTotalCalculationService;
+
+    public CustomTaxProvider(CustomTaxSettings settings,
+        IOrderTotalCalculationService orderTotalCalculationService)
+    {
+        _settings = settings;
+        _orderTotalCalculationService = orderTotalCalculationService;
+    }
+
+    // Plugin descriptor (not used here)
+    public PluginDescriptor PluginDescriptor { get; set; }
+
+    // Optional configuration page URL
+    public string GetConfigurationPageUrl()
+    {
+        return string.Empty;
+    }
+
+    // Return the configured tax rate when conditions match
+    public Task<TaxRateResult> GetTaxRateAsync(TaxRateRequest taxRateRequest)
+    {
+        var result = new TaxRateResult();
+
+        // TaxRateRequest doesn't contain ShoppingCart; only Product/Price info is available here.
+        // Return configured tax percent when plugin enabled and a product is provided.
+        if (!_settings.Enabled || _settings.TaxPercent <= decimal.Zero || taxRateRequest?.Product == null)
+            return Task.FromResult(result);
+
+        result.TaxRate = _settings.TaxPercent;
+        return Task.FromResult(result);
+    }
+
+    // Calculate tax total based on configured percentage applied to shopping cart subtotal
+    public async Task<TaxTotalResult> GetTaxTotalAsync(TaxTotalRequest taxTotalRequest)
+    {
+        var result = new TaxTotalResult { TaxTotal = decimal.Zero, TaxRates = new SortedDictionary<decimal, decimal>() };
+
+        if (!_settings.Enabled || _settings.TaxPercent <= decimal.Zero || taxTotalRequest?.ShoppingCart == null || taxTotalRequest.ShoppingCart.Count != 1)
+            return result;
+
+        // Get shopping cart subtotal excluding tax
+        var (subTotalExclTax, _, _, _, _) = await _orderTotalCalculationService.GetShoppingCartSubTotalAsync(taxTotalRequest.ShoppingCart, false);
+        var baseAmount = subTotalExclTax;
+
+        // Calculate tax amount and round to 2 decimals
+        var tax = Math.Round(baseAmount * _settings.TaxPercent / 100m, 2);
+        if (tax < decimal.Zero)
+            tax = decimal.Zero;
+
+        result.TaxTotal = tax;
+        result.TaxRates.Add(_settings.TaxPercent, tax);
+
+        return result;
+    }
+
+    // Lifecycle methods - no-op for this simple provider
+    public Task InstallAsync() => Task.CompletedTask;
+    public Task InstallSampleDataAsync() => Task.CompletedTask;
+    public Task PreparePluginToUninstallAsync() => Task.CompletedTask;
+    public Task UninstallAsync() => Task.CompletedTask;
+    public Task UpdateAsync(string currentVersion, string targetVersion) => Task.CompletedTask;
+}

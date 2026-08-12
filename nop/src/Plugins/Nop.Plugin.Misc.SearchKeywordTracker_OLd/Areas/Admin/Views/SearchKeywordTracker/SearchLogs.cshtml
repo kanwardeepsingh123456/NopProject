@@ -1,0 +1,91 @@
+@model SearchLogSearchModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = "Search Keyword Tracker - Search Logs";
+    NopHtml.SetActiveMenuItemSystemName("Misc.SearchKeywordTracker.Logs");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        Search Logs
+    </h1>
+</div>
+
+<div class="content">
+    <div class="form-horizontal">
+        <div class="cards-group">
+            <div class="card card-default card-search">
+                <div class="card-body">
+                    <div class="row search-row">
+                        <div class="col-md-5">
+                            <div class="form-group row">
+                                <div class="col-md-4">
+                                    <nop-label asp-for="SearchKeyword" />
+                                </div>
+                                <div class="col-md-8">
+                                    <nop-editor asp-for="SearchKeyword" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group row">
+                                <div class="col-md-4">
+                                    <nop-label asp-for="SearchCustomerId" />
+                                </div>
+                                <div class="col-md-8">
+                                    <nop-editor asp-for="SearchCustomerId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" id="search-logs" class="btn btn-primary btn-search">
+                                <i class="fas fa-search"></i>
+                                Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-default">
+                <div class="card-body">
+                    @{
+                        var gridModel = new DataTablesModel
+                        {
+                            Name = "searchlogs-grid",
+                            UrlRead = new DataUrl("SearchLogsList", "SearchKeywordTracker", null),
+                            SearchButtonId = "search-logs",
+                            Length = Model.PageSize,
+                            LengthMenu = Model.AvailablePageSizes,
+                            Filters = new List<FilterParameter>
+                            {
+                                new FilterParameter(nameof(Model.SearchKeyword)),
+                                new FilterParameter(nameof(Model.SearchCustomerId))
+                            },
+                            ColumnCollection = new List<ColumnProperty>
+                            {
+                                new ColumnProperty(nameof(SearchLogModel.Keyword))
+                                {
+                                    Title = "Keyword"
+                                },
+                                new ColumnProperty(nameof(SearchLogModel.CustomerId))
+                                {
+                                    Title = "Customer ID",
+                                    Width = "150"
+                                },
+                                new ColumnProperty(nameof(SearchLogModel.CreatedOnUtc))
+                                {
+                                    Title = "Date (UTC)",
+                                    Width = "200",
+                                    Render = new RenderDate()
+                                }
+                            }
+                        };
+                    }
+                    @await Html.PartialAsync("Table", gridModel)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

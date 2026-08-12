@@ -1,0 +1,80 @@
+@model Tmotions.Plugin.Misc.AddressValidator.Areas.Admin.Models.ConfigurationModel
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@{
+    Layout = "_AdminLayout";
+    // ViewBag.PageTitle = "Address Validator (Geoapify)";
+      ViewBag.PageTitle = await localizationService.GetResourceAsync(
+        "Plugins.Misc.AddressValidator.Validation.AddressValidatorGeoapify");
+}
+
+<form asp-controller="AddressValidatorAdmin" asp-action="Configure" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">@await localizationService.GetResourceAsync("Plugins.Misc.AddressValidator.Validation.AddressValidatorGeoapify")</h1>
+    </div>
+    <div class="content">
+        <div class="form-horizontal">
+            <div class="panel-group">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="Enabled" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="Enabled" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="EnableFrontendValidation" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="EnableFrontendValidation" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="EnableAdminValidation" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="EnableAdminValidation" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="GeoapifyApiKey" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="GeoapifyApiKey" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="RequestTimeoutMs" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="RequestTimeoutMs" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="CacheDurationHours" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="CacheDurationHours" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="AllowSaveIfApiFails" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="AllowSaveIfApiFails" /></div>
+                        </div>
+                       @*  <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="StrictValidation" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="StrictValidation" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="MinimumConfidence" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="MinimumConfidence" /></div>
+                        </div> *@
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="IgnoreCountries" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="IgnoreCountries" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="LogRequests" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="LogRequests" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="LogResponses" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="LogResponses" /></div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-md-9 offset-md-3">
+                                <button type="submit" name="save" class="btn btn-primary">@await localizationService.GetResourceAsync("Admin.Common.Save")</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

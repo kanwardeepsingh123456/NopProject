@@ -1,0 +1,169 @@
+﻿@model Nop.Plugin.Misc.CustomTax.Models.CustomTaxPopupModel
+
+<div id="customTaxConfirmationModal"
+     title="@T("Plugins.Misc.CustomTax.Popup.Title")"
+     style="display:none;">
+
+    <p>
+        @string.Format(
+            T("Plugins.Misc.CustomTax.Popup.Message").Text,
+            Model.FormattedAmount)
+    </p>
+
+    <div class="buttons" style="margin-top:15px;text-align:right;">
+        <button type="button"
+                class="button-2"
+                id="customTaxBtnNo">
+            @T("Plugins.Misc.CustomTax.Popup.No")
+        </button>
+
+        <button type="button"
+                class="button-1"
+                id="customTaxBtnYes">
+            @T("Plugins.Misc.CustomTax.Popup.Yes")
+        </button>
+    </div>
+</div>
+@* @model Nop.Plugin.Misc.CustomTax.Models.CustomTaxPopupModel
+
+<!-- Bootstrap Modal -->
+<div class="modal fade" id="customTaxConfirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    @T("Plugins.Misc.CustomTax.Popup.Title")
+                </h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    @string.Format(
+                        T("Plugins.Misc.CustomTax.Popup.Message").Text,
+                        Model.FormattedAmount)
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        id="customTaxBtnNo">
+                    @T("Plugins.Misc.CustomTax.Popup.No")
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        id="customTaxBtnYes">
+                    @T("Plugins.Misc.CustomTax.Popup.Yes")
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div> *@
+
+<!-- Load JS -->
+<script src="~/Plugins/Misc.CustomTax/wwwroot/js/customtax.js"></script> 
+<!-- Safe init (AJAX + normal load) -->
+<script>
+    (function () {
+
+        function initCustomTax() {
+            if (window.CustomTaxPopup) {
+                window.CustomTaxPopup.init({
+                    checkoutUrl: '@Url.RouteUrl("Checkout")'
+                });
+            }
+        }
+
+        // initial load
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initCustomTax);
+        } else {
+            initCustomTax();
+        }
+
+        // nopCommerce AJAX refresh safety
+        if (typeof jQuery !== "undefined") {
+            $(document).ajaxComplete(function () {
+                setTimeout(initCustomTax, 200);
+            });
+        }
+
+    })();
+</script>
+
+@* @model Nop.Plugin.Misc.CustomTax.Models.CustomTaxPopupModel
+
+<!-- Bootstrap Modal -->
+<div class="modal fade" id="customTaxConfirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    @T("Plugins.Misc.CustomTax.Popup.Title")
+                </h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    @string.Format(
+                        T("Plugins.Misc.CustomTax.Popup.Message").Text,
+                        Model.FormattedAmount)
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        id="customTaxBtnNo">
+                    @T("Plugins.Misc.CustomTax.Popup.No")
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        id="customTaxBtnYes">
+                    @T("Plugins.Misc.CustomTax.Popup.Yes")
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- JS -->
+<script src="~/Plugins/Misc.CustomTax/wwwroot/js/customtax.js"></script>
+ 
+<script>
+    (function () {
+
+        function initCustomTax() {
+            if (window.CustomTaxPopup) {
+                window.CustomTaxPopup.init({
+                    checkoutUrl: '@Url.RouteUrl("Checkout")'
+                });
+            }
+        }
+
+        // Standard load
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initCustomTax);
+        } else {
+            initCustomTax();
+        }
+
+        // nopCommerce AJAX reload safety
+        if (typeof jQuery !== "undefined") {
+            $(document).ajaxComplete(function () {
+                initCustomTax();
+            });
+        }
+
+    })();
+</script> *@

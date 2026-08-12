@@ -1,0 +1,37 @@
+[
+  {
+    "Type": "Plugin",
+    "SystemName": "Widgets.What3words",
+    "SupportedVersion": "4.50",
+    "DirectoryPath": "What3words/nopCommerce-4.50/Widgets.What3words/",
+    "SourceDirectoryPath": "What3words/nopCommerce-4.50/Nop.Plugin.Widgets.What3words/"
+  },
+  {
+    "Type": "Plugin",
+    "SystemName": "Widgets.What3words",
+    "SupportedVersion": "4.60",
+    "DirectoryPath": "What3words/nopCommerce-4.60/Widgets.What3words/",
+    "SourceDirectoryPath": "What3words/nopCommerce-4.60/Nop.Plugin.Widgets.What3words/"
+  },
+  {
+    "Type": "Plugin",
+    "SystemName": "Widgets.What3words",
+    "SupportedVersion": "4.70",
+    "DirectoryPath": "What3words/nopCommerce-4.70/Widgets.What3words/",
+    "SourceDirectoryPath": "What3words/nopCommerce-4.70/Nop.Plugin.Widgets.What3words/"
+  },
+  {
+    "Type": "Plugin",
+    "SystemName": "Widgets.What3words",
+    "SupportedVersion": "4.80",
+    "DirectoryPath": "What3words/nopCommerce-4.80/Widgets.What3words/",
+    "SourceDirectoryPath": "What3words/nopCommerce-4.80/Nop.Plugin.Widgets.What3words/"
+  },
+  {
+    "Type": "Plugin",
+    "SystemName": "Widgets.What3words",
+    "SupportedVersion": "4.90",
+    "DirectoryPath": "What3words/nopCommerce-4.90/Widgets.What3words/",
+    "SourceDirectoryPath": "What3words/nopCommerce-4.90/Nop.Plugin.Widgets.What3words/"
+  }
+]

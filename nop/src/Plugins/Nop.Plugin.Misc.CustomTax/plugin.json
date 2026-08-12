@@ -1,0 +1,10 @@
+﻿{
+  "Group": "Misc",
+  "FriendlyName": "Custom Tax Plugin",
+  "SystemName": "Nop.Plugin.Misc.CustomTax",
+  "Version": "1.00",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Kanwardeep",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.CustomTax.dll"
+}

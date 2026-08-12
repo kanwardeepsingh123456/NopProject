@@ -1,0 +1,63 @@
+@model OrderTotalsModel
+@inject Nop.Plugin.Misc.CustomTax.Services.ICustomTaxService customTaxService
+
+@{
+    var customTax = await customTaxService.GetCustomTaxAsync();
+    var formattedTax = await customTaxService.GetFormattedCustomTaxAsync();
+}
+
+<div class="totals">
+    <div class="total-info">
+        <table class="cart-total">
+            <tbody>
+                <tr class="order-subtotal">
+                    <td class="cart-total-left">
+                        <label>@T("Order.SubTotal"):</label>
+                    </td>
+                    <td class="cart-total-right">
+                        <span class="value-summary">@Model.SubTotal</span>
+                    </td>
+                </tr>
+
+                <tr class="shipping-cost">
+                    <td class="cart-total-left">
+                        <label>@T("Order.Shipping"):</label>
+                    </td>
+                    <td class="cart-total-right">
+                        <span class="value-summary">@Model.Shipping</span>
+                    </td>
+                </tr>
+
+                <tr class="tax-value">
+                    <td class="cart-total-left">
+                        <label>@T("Order.Tax"):</label>
+                    </td>
+                    <td class="cart-total-right">
+                        <span class="value-summary">@Model.Tax</span>
+                    </td>
+                </tr>
+
+                @if (customTax > 0)
+                {
+                    <tr class="custom-tax-value">
+                        <td class="cart-total-left">
+                            <label>@T("Plugins.Misc.CustomTax.Totals.CustomTax"):</label>
+                        </td>
+                        <td class="cart-total-right">
+                            <span class="value-summary">@formattedTax</span>
+                        </td>
+                    </tr>
+                }
+
+                <tr class="order-total">
+                    <td class="cart-total-left">
+                        <label>@T("Order.Total"):</label>
+                    </td>
+                    <td class="cart-total-right">
+                        <span class="value-summary">@Model.OrderTotal</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

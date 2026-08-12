@@ -1,0 +1,80 @@
+@model Nop.Plugin.Misc.CustomTax.Models.CustomTaxResultModel
+
+@if (Model != null && Model.IsTaxApplied && Model.CustomTaxAmount > 0)
+{
+    @* Standalone element rendered inside widget container, moved later *@
+    <div style="display:none;">
+        <table id="custom-tax-source-table">
+            <tbody>
+                <tr id="custom-tax-row" class="custom-tax-value">
+                    <td class="cart-total-left">
+                        <label>@T("Plugins.Misc.CustomTax.Totals.CustomTax"):</label>
+                    </td>
+                    <td class="cart-total-right">
+                        @* <span class="value-summary">@Model.CustomTaxAmount.ToString("C")</span> *@
+                            <span class="value-summary">@Model.FormattedAmount</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        (function () {
+            function injectCustomTaxRow() {
+                var customRow = document.getElementById('custom-tax-row');
+                if (!customRow) return;
+
+                var taxRow = null;
+                // Find the tr element that contains "Tax" label but not "Custom Tax"
+                var trs = document.querySelectorAll('table.cart-total tr, .totals table tr, .order-details tr');
+                for (var i = 0; i < trs.length; i++) {
+                    var tr = trs[i];
+                    var text = tr.innerText || tr.textContent;
+                    if (text.indexOf('Tax') > -1 && text.indexOf('Custom Tax') === -1) {
+                        taxRow = tr;
+                        break;
+                    }
+                }
+
+                if (!taxRow) {
+                    // Broader fallback search
+                    var allTrs = document.querySelectorAll('tr');
+                    for (var i = 0; i < allTrs.length; i++) {
+                        var tr = allTrs[i];
+                        var text = tr.innerText || tr.textContent;
+                        if (text.indexOf('Tax') > -1 && text.indexOf('Custom Tax') === -1 && tr.querySelector('td')) {
+                            taxRow = tr;
+                            break;
+                        }
+                    }
+                }
+
+                if (taxRow && taxRow.parentNode) {
+                    taxRow.parentNode.insertBefore(customRow, taxRow.nextSibling);
+                    customRow.style.display = '';
+                } else {
+                    // Fallback to insertion before Order Total row if Tax row is missing
+                    var totalRow = document.querySelector('.order-total') || 
+                                   Array.from(document.querySelectorAll('tr')).find(tr => (tr.innerText || tr.textContent).indexOf('Total') > -1);
+                    if (totalRow && totalRow.parentNode) {
+                        totalRow.parentNode.insertBefore(customRow, totalRow);
+                    }
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', injectCustomTaxRow);
+            } else {
+                injectCustomTaxRow();
+            }
+
+            // Bind to AJAX completions for OPC or cart updates
+            if (typeof jQuery !== 'undefined') {
+                $(document).ajaxComplete(function () {
+                    setTimeout(injectCustomTaxRow, 100);
+                });
+            }
+        })();
+    </script>
+}

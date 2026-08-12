@@ -1,0 +1,30 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using FluentMigrator;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Nop.Core.CustomCode.Domain.Customers;
+using Nop.Data.Extensions;
+ 
+
+namespace Nop.Data.Migrations.UpgradeTo490
+{
+    [NopMigration("2026-06-15 12:00:00", "Create ContactPerson tables")]
+    public class ContactPersonMigration : AutoReversingMigration
+    {
+        public override void Up()
+        {
+            Create.TableFor<ContactPerson>();
+
+            Create.TableFor<ContactPersonAddress>();
+
+            Create.ForeignKey("FK_ContactPersonAddress_ContactPerson")
+                .FromTable(nameof(ContactPersonAddress))
+                .ForeignColumn(nameof(ContactPersonAddress.ContactPersonId))
+                .ToTable(nameof(ContactPerson))
+                .PrimaryColumn(nameof(ContactPerson.Id));
+        }
+    }
+}

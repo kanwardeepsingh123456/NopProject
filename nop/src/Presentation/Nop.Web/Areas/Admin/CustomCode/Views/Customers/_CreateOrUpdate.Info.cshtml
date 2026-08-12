@@ -1,0 +1,52 @@
+﻿@using Nop.Web.Areas.Admin.CustomCode.Models.Customers
+@model ContactPersonModel
+
+<div class="card-body">
+    <div class="form-group row">
+        <label class="col-md-3 col-form-label">Name</label>
+        <div class="col-md-9">
+            <nop-editor asp-for="Name" asp-required="true" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label class="col-md-3 col-form-label">Zip/Postal Code</label>
+        <div class="col-md-9">
+            <input asp-for="ZipPostalCode" class="form-control" />
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label class="col-md-3 col-form-label">Active</label>
+        <div class="col-md-9">
+            <input asp-for="Active" type="checkbox" />
+        </div>
+    </div>
+
+     <div class="form-group row">
+        <label class="col-md-3 col-form-label">Picture</label>
+        <div class="col-md-9">
+            <input type="file" name="imageFile" class="form-control" />
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.PictureUrl))
+    { 
+
+        <div class="form-group row">
+            <div class="col-md-9 offset-md-3">
+                <div class="form-text-row">
+                    <img src="@Model.PictureUrl"
+                         alt="picture"
+                         style="max-width:200px; max-height:200px;" />
+                </div>
+            </div>
+        </div>
+
+    }
+
+</div>
+
+
+

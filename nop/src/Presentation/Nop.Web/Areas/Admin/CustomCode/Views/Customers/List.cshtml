@@ -1,0 +1,220 @@
+﻿@using Nop.Web.Areas.Admin.CustomCode.Models.ContactPerson
+@using Nop.Web.Areas.Admin.CustomCode.Models.Customers
+@using Nop.Web.Framework.Mvc.Razor
+@model ContactPersonSearchModel
+
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@inject Nop.Core.IWorkContext workContext
+@inject Nop.Services.Common.IGenericAttributeService genericAttributeService
+@inject Nop.Web.Framework.UI.INopHtmlHelper NopHtml
+ 
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = await localizationService.GetResourceAsync("Admin.Customers.ContactPerson");
+
+    NopHtml.SetActiveMenuItemSystemName("ContactPersonList");
+
+    const string hideSearchBlockAttributeName = "ContactPersonListPage.HideSearchBlock";
+
+    var currentCustomer = await workContext.GetCurrentCustomerAsync();
+
+    var hideSearchBlock = await genericAttributeService.GetAttributeAsync<bool>(
+        currentCustomer,
+        hideSearchBlockAttributeName);
+}
+
+<form asp-controller="ContactPerson" asp-action="List" method="post">
+    @Html.AntiForgeryToken()
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @await localizationService.GetResourceAsync("Admin.Customers.ContactPerson")
+        </h1>
+        <div class="float-right">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-square-plus"></i>
+                @T("Admin.Common.AddNew")
+            </a>
+            <button type="button" id="btn-delete-selected" class="btn btn-danger ml-2">
+                <i class="fas fa-trash"></i>
+                @T("Admin.Common.Delete")
+            </button>
+        </div>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="form-horizontal">
+
+                <div class="cards-group">
+
+                    <!-- SEARCH CARD -->
+                    <div class="card card-default card-search">
+                        <div class="card-body">
+                            <div class="row search-row @(!hideSearchBlock ? "opened" : "")" data-hideAttribute="@hideSearchBlockAttributeName">
+                                <div class="search-text">@await localizationService.GetResourceAsync("Admin.Common.Search")</div>
+                                <div class="icon-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></div>
+                                <div class="icon-collapse"><i class="far fa-angle-@(!hideSearchBlock ? "up" : "down")" aria-hidden="true"></i></div>
+                            </div>
+
+                            <div class="search-body @(hideSearchBlock ? "closed" : "")">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="SearchName" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-editor asp-for="SearchName" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="SearchZipPostalCode" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-editor asp-for="SearchZipPostalCode" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="SearchActive" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <select id="SearchActive" name="SearchActive" class="form-control">
+                                                    <option value="">@await localizationService.GetResourceAsync("Admin.Common.All")</option>
+                                                    <option value="true">@await localizationService.GetResourceAsync("Admin.Common.Yes")</option>
+                                                    <option value="false">@await localizationService.GetResourceAsync("Admin.Common.No")</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <div class="text-center col-12">
+                                        <button type="button" id="search-contactperson" class="btn btn-primary btn-search"><i class="fas fa-magnifying-glass"></i>@await localizationService.GetResourceAsync("Admin.Common.Search")</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRID -->
+                    <div class="card card-default">
+                        <div class="card-body">
+
+                            @{
+                            var gridModel = new DataTablesModel
+                            {
+                                Name = "contactperson-grid",
+                                UrlRead = new DataUrl("List", "ContactPerson", new RouteValueDictionary { ["area"] = "Admin" }),
+                                UrlDelete = new DataUrl("Delete", "ContactPerson", new RouteValueDictionary { ["area"] = "Admin" }),
+                                SearchButtonId = "search-contactperson",
+                                Length = Model.PageSize,
+                                LengthMenu = Model.AvailablePageSizes,
+                                // allow bulk delete via checkbox
+                                BindColumnNameActionDelete = "id"
+                            };
+
+                            // add filters bindings (search inputs)
+                            gridModel.Filters.Add(new FilterParameter(nameof(Model.SearchName)));
+                            gridModel.Filters.Add(new FilterParameter(nameof(Model.SearchZipPostalCode)));
+                            // SearchActive is a tri-state select ("", "true", "false") — send as string so nullable binder can handle it
+                            gridModel.Filters.Add(new FilterParameter(nameof(Model.SearchActive)));
+
+                            gridModel.ColumnCollection.Add(new ColumnProperty("")
+                            {
+                                Title = string.Empty,
+                                Width = "30",
+                                IsMasterCheckBox = true,
+                                Render = new RenderCheckBox("checkbox", nameof(ContactPersonModel.Id)),
+                                ClassName = NopColumnClassDefaults.CenterAll
+                            });
+
+                            gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ContactPersonModel.Id))
+                            {
+                                Title = "",
+                                Visible = false,
+                                Data = nameof(ContactPersonModel.Id)
+                            });
+
+                            gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ContactPersonModel.Name))
+                            {
+                                Title = await localizationService.GetResourceAsync("Admin.ContactPerson.Fields.Name"),
+                                Data = nameof(ContactPersonModel.Name)
+                            });
+
+                            gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ContactPersonModel.ZipPostalCode))
+                            {
+                                Title = await localizationService.GetResourceAsync("Admin.ContactPerson.Fields.ZipPostalCode"),
+                                Data = nameof(ContactPersonModel.ZipPostalCode)
+                            });
+
+                            gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ContactPersonModel.Active))
+                            {
+                                Title = await localizationService.GetResourceAsync("Admin.ContactPerson.Fields.Active"),
+                                ClassName = NopColumnClassDefaults.CenterAll,
+                                Render = new RenderBoolean(),
+                                Data = nameof(ContactPersonModel.Active)
+                            });
+
+                            gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ContactPersonModel.Id))
+                            {
+                                Title = await localizationService.GetResourceAsync("Admin.Common.Edit"),
+                                Width = "100",
+                                ClassName = NopColumnClassDefaults.Button,
+                                Data = nameof(ContactPersonModel.Id),                                    
+                                Render = new RenderButtonEdit(new DataUrl("~/Admin/ContactPerson/Edit"))
+                            });                                
+                            }
+
+                            @await Html.PartialAsync("Table", gridModel)
+                        </div>
+                    </div>
+
+                    <script asp-location="Footer">
+                        $(function(){
+                            // ensure selectedIds exists (table partial normally defines it, but make safe)
+                            window.selectedIds = window.selectedIds || [];
+
+                            // bulk delete handler
+                            $('#btn-delete-selected').click(function(){
+                                if (selectedIds.length === 0) {
+                                    alert('@await localizationService.GetResourceAsync("Admin.Common.NoDataSelected")');
+                                    return;
+                                }
+                                if (!confirm('@await localizationService.GetResourceAsync("Admin.Common.DeleteConfirmation")'))
+                                    return;
+
+                                var postData = { selectedIds: selectedIds };
+                                addAntiForgeryToken(postData);
+                                $.ajax({
+                                    url: '@Url.Action("DeleteSelected", "ContactPerson", new { area = "Admin" })',
+                                    type: 'POST',
+                                    dataType: 'json',
+                                    data: postData,
+                                    success: function(data){
+                                        if (data) display_nop_error(data);
+                                        updateTable('#contactperson-grid', true);
+                                    },
+                                    error: function(jqXHR, textStatus, errorThrown){
+                                        showAlert('contactperson-grid_deleteCommonFailed', errorThrown);
+                                    }
+                                });
+                            });
+                        });
+                    </script>
+                        </div>
+                    </div>                 
+
+                </div>
+            </div>
+        </div>
+    </section>
+</form>

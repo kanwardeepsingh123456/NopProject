@@ -1,0 +1,119 @@
+var CustomTaxPopup = (function () {
+  'use strict';
+
+  var config = {};
+  var modal = null;
+  var confirmed = false;
+
+  function init(options) {
+    config = options || {};
+    modal = document.getElementById('customTaxConfirmationModal');
+
+    if (!modal) return;
+
+    bindEvents();
+  }
+
+  function bindEvents() {
+    // Intercept checkout button click
+    var selectors = ['#checkout', '.checkout-button', 'button[name="checkout"]'];
+
+    selectors.forEach(function (selector) {
+      var buttons = document.querySelectorAll(selector);
+      buttons.forEach(function (btn) {
+        // Use capture phase (true) to intercept BEFORE default submit event listeners
+        btn.addEventListener('click', handleCheckoutClick, true);
+      });
+    });
+
+    var btnYes = document.getElementById('customTaxBtnYes');
+    var btnNo = document.getElementById('customTaxBtnNo');
+
+    if (btnYes) btnYes.addEventListener('click', onYesClick);
+    if (btnNo) btnNo.addEventListener('click', onNoClick);
+  }
+
+  function handleCheckoutClick(e) {
+    if (confirmed) {
+      // Allow execution of default click action & propagation to default event listeners
+      return;
+    }
+
+    // Intercept click immediately
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    // Show popup
+    showModal();
+  }
+
+  function showModal() {
+    if (typeof $ !== 'undefined' && $.fn.dialog) {
+      $(modal).dialog({
+        modal: true,
+        width: 450,
+        closeOnEscape: false,
+        draggable: false,
+        resizable: false
+      });
+    } else {
+      modal.style.display = 'block';
+    }
+  }
+
+  function hideModal() {
+    if (typeof $ !== 'undefined' && $.fn.dialog && $(modal).hasClass('ui-dialog-content')) {
+      $(modal).dialog('close');
+    } else {
+      modal.style.display = 'none';
+    }
+  }
+
+  // function showModal() {
+  //   if (typeof $ !== 'undefined' && $.fn.modal) {
+  //     $(modal).modal('show');
+  //   } else {
+  //     modal.style.display = 'block';
+  //     modal.classList.add('show');
+  //   }
+  // }
+
+  // function hideModal() {
+  //   if (typeof $ !== 'undefined' && $.fn.modal) {
+  //     $(modal).modal('hide');
+  //   } else {
+  //     modal.style.display = 'none';
+  //     modal.classList.remove('show');
+  //   }
+  // }
+
+  function onYesClick() {
+    hideModal();
+    confirmed = true;
+
+    // Trigger click programmatically on checkout button to submit form and run other validations (e.g. Terms of Service)
+    var checkoutBtn = document.getElementById('checkout');
+    if (checkoutBtn) {
+      checkoutBtn.click();
+    } else {
+      // Fallback
+      if (config.checkoutUrl) {
+        window.location.href = config.checkoutUrl;
+      }
+    }
+  }
+
+  function onNoClick() {
+    hideModal();
+    // Cancel action, remain on Cart page
+  }
+
+  return {
+    init: init
+  };
+})();
+
+
+
+

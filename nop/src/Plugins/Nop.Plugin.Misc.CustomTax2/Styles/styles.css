@@ -1,0 +1,124 @@
+﻿.customtax-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+}
+
+.customtax-modal {
+  background: #fff;
+  border-radius: 8px;
+  padding: 30px;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  text-align: center;
+}
+
+.customtax-modal-title {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  color: #333;
+}
+
+.customtax-modal-message {
+  margin: 0 0 24px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.customtax-modal-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.customtax-btn {
+  padding: 10px 28px;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.customtax-btn-yes {
+  background: #28a745;
+  color: #fff;
+}
+
+  .customtax-btn-yes:hover {
+    background: #218838;
+  }
+
+.customtax-btn-no {
+  background: #dc3545;
+  color: #fff;
+}
+
+  .customtax-btn-no:hover {
+    background: #c82333;
+  }
+
+
+.custom-tax-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  z-index: 99999;
+}
+
+.custom-tax-modal {
+  width: 420px;
+  background: #fff;
+  margin: 15% auto;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+
+.custom-tax-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+
+  .custom-tax-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: 999999;
+    display: none;
+  }
+
+  .custom-tax-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 420px;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+  }
+
+  .custom-tax-buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+  }
+}

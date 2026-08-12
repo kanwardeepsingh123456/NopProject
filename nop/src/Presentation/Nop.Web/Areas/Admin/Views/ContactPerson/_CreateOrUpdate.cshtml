@@ -1,0 +1,58 @@
+﻿@using Nop.Web.Areas.Admin.CustomCode.Models.Customers
+
+@inject IWorkContext workContext
+@inject IGenericAttributeService genericAttributeService
+
+@model ContactPersonModel
+
+@{
+    const string hideInfoBlockAttributeName = "ContactPerson.HideInfoBlock";
+    var customer = await workContext.GetCurrentCustomerAsync();
+    var hideInfoBlock = await genericAttributeService.GetAttributeAsync<bool>(
+        customer,
+        hideInfoBlockAttributeName);
+
+    const string hideAddressesBlockAttributeName = "ContactPerson.HideAddressesBlock";
+    var hideAddressesBlock = await genericAttributeService.GetAttributeAsync<bool>(
+        customer,
+        hideAddressesBlockAttributeName);
+}
+
+    <section class="content">
+        <div asp-validation-summary="ModelOnly"></div>
+        <div class="container-fluid">
+            <div class="form-horizontal">
+
+                <nop-cards id="contactperson-cards">
+
+                    <nop-card asp-name="contactperson-info"
+                              asp-icon="fas fa-info"
+                              asp-title="Contact Person Info"
+                              asp-hide-block-attribute-name="@hideInfoBlockAttributeName"
+                              asp-hide="@hideInfoBlock"
+                              asp-advanced="false">
+
+                        @await Html.PartialAsync(
+                            "_CreateOrUpdate.Info",
+                            Model)
+
+                    </nop-card>
+
+                    <nop-card asp-name="contactperson-address"
+                              asp-icon="far fa-address-book"
+                              asp-title="Addresses"
+                              asp-hide-block-attribute-name="@hideAddressesBlockAttributeName"
+                              asp-hide="@hideAddressesBlock"
+                              asp-advanced="true">
+
+                        @await Html.PartialAsync(
+                            "_CreateOrUpdate.Addresses",
+                            Model)
+
+                    </nop-card>
+
+                </nop-cards>
+
+            </div>
+        </div>
+    </section>

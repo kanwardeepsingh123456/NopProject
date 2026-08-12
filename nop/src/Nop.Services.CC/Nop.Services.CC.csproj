@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Nop.Services.CC</RootNamespace>
+    <AssemblyName>Nop.Services.CC</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Libraries\Nop.Services\Nop.Services.csproj" />
+    <ProjectReference Include="..\Nop.Core.CC\Nop.Core.CC.csproj" />
+    <ProjectReference Include="..\Nop.Data.CC\Nop.Data.CC.csproj" />
+  </ItemGroup>
+
+</Project>

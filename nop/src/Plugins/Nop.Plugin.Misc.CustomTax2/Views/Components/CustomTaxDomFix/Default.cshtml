@@ -1,0 +1,33 @@
+﻿<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Find our custom tax rows
+        var customTaxRow = document.getElementById('custom-tax-row');
+        var customTaxRowDiv = document.getElementById('custom-tax-row-div');
+
+        // 1. Table-based layouts (Cart, Order Details)
+        if (customTaxRow) {
+            // Find the Tax row. nopCommerce usually uses class 'tax-row' or contains 'Tax' in the label
+            var taxRow = document.querySelector('.tax-row') || 
+                         Array.from(document.querySelectorAll('tr')).find(tr => 
+                             tr.innerText.includes('@T("Plugins.Misc.CustomTax.Totals.CustomTax")') === false && 
+                             tr.innerText.toLowerCase().includes('tax'));
+
+            if (taxRow && taxRow.parentNode) {
+                // Insert Custom Tax immediately after Tax row
+                taxRow.parentNode.insertBefore(customTaxRow, taxRow.nextSibling);
+            }
+        }
+
+        // 2. Div-based layouts (One Page Checkout)
+        if (customTaxRowDiv) {
+            var taxDiv = document.querySelector('.checkout-totals .tax-row') || 
+                         Array.from(document.querySelectorAll('.checkout-totals > div')).find(div => 
+                             div.innerText.toLowerCase().includes('tax') && 
+                             !div.innerText.includes('@T("Plugins.Misc.CustomTax.Totals.CustomTax")'));
+
+            if (taxDiv && taxDiv.parentNode) {
+                taxDiv.parentNode.insertBefore(customTaxRowDiv, taxDiv.nextSibling);
+            }
+        }
+    });
+</script>

@@ -1,0 +1,260 @@
+@model Nop.Plugin.Widgets.LimitedEditionOffer.Models.LimitedEditionOfferProductModel
+@using Nop.Web.Framework 
+@using Nop.Core.Domain.Orders
+@using Nop.Services.Localization
+@inject ILocalizationService LocalizationService
+
+
+@{
+    var product = Model.Product;     
+ 
+    var addToCartLink = Url.RouteUrl(
+        "AddProductToCart-Catalog",
+        new
+        {
+            productId = Model.Product.Id,
+            shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart,
+            quantity = 1
+        });
+
+    var addToWishlistLink = Url.RouteUrl(
+        "AddProductToCart-Catalog",
+        new
+        {
+            productId = Model.Product.Id,
+            shoppingCartTypeId = (int)ShoppingCartType.Wishlist,
+            quantity = 1
+        });
+}
+
+<article class="product-item" data-productid="@Model.Product.Id">
+    <div class="picture">
+        <a href="@Url.RouteUrl("Product",
+            new { SeName = Model.Product.SeName })">
+            @{
+                var picture = Model.Product.PictureModels.FirstOrDefault();
+            }
+            @if (picture != null)
+            {
+                <img src="@picture.ImageUrl"
+                     alt="@picture.AlternateText"
+                     title="@picture.Title" />
+            }
+        </a>
+
+        @if (!Model.Product.ProductPrice.DisableWishlistButton)
+        {
+
+            <button type="button"
+                    class="button-2 add-to-wishlist-button"
+                    title="Add to wishlist"
+                    onclick="AjaxCart.addproducttocart_catalog('@addToWishlistLink');return false;">
+            </button>
+        }
+    </div>
+
+    <div class="details">
+        <h2 class="product-title">
+            <a href="@Url.RouteUrl("Product",
+                 new { SeName = Model.Product.SeName })">
+                @Model.Product.Name
+            </a>
+        </h2>
+
+        @* @if (Model.Product.ReviewOverviewModel.AllowCustomerReviews)
+        {
+            var ratingPercent = 0;
+            if (Model.Product.ReviewOverviewModel.TotalReviews > 0)
+            {
+                ratingPercent =
+                ((Model.Product.ReviewOverviewModel.RatingSum * 100)
+                / Model.Product.ReviewOverviewModel.TotalReviews) / 5;
+            }
+            <div class="product-rating-box">
+                <div class="rating">
+                    <div style="width:@ratingPercent%"></div>
+                </div>
+            </div>
+        }  *@
+       @*  @if (Model.Product.ReviewOverviewModel.AllowCustomerReviews)
+{
+    var review = Model.Product.ReviewOverviewModel;
+
+    var rating = 0.0;
+    if (review.TotalReviews > 0)
+    {
+        rating = (double)review.RatingSum / review.TotalReviews;
+    }
+
+    <div class="product-rating">
+        <div class="stars">
+            @for (int i = 1; i <= 5; i++)
+            {
+                if (rating >= i)
+                {
+                    <i class="fa fa-star"></i>
+                }
+                else if (rating >= i - 0.5)
+                {
+                    <i class="fa fa-star-half-alt"></i>
+                }
+                else
+                {
+                    <i class="far fa-star"></i>
+                }
+            }
+        </div>
+
+        <span class="review-count">(@review.TotalReviews)</span>
+    </div>
+} *@
+        @* @if (Model.Product.ReviewOverviewModel.AllowCustomerReviews)
+        {
+            var review = Model.Product.ReviewOverviewModel;
+        
+            double rating = 0;
+        
+            if (review.TotalReviews > 0)
+            {
+                rating = (double)review.RatingSum / review.TotalReviews;
+            }
+        
+            <div class="product-rating">
+                <div class="stars">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (rating >= i)
+                        {
+                            <i class="fas fa-star"></i>
+                        }
+                        else if (rating >= i - 0.5)
+                        {
+                            <i class="fas fa-star-half-alt"></i>
+                        }
+                        else
+                        {
+                            <i class="far fa-star"></i>
+                        }
+                    }
+                </div>
+        
+                <span class="review-count">(@review.TotalReviews)</span>
+            </div>
+        } *@
+        @if (Model.Product.ReviewOverviewModel.AllowCustomerReviews)
+        {
+            var review = Model.Product.ReviewOverviewModel;
+        
+            double rating = 0;
+        
+            if (review.TotalReviews > 0)
+            {
+                rating = (double)review.RatingSum / review.TotalReviews;
+            }
+        
+            <div class="product-rating-box">
+                <div class="product-stars">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (rating >= i)
+                        {
+                            <span class="star filled">★</span>
+                        }
+                        else if (rating >= i - 0.5)
+                        {
+                            <span class="star half">★</span>
+                        }
+                        else
+                        {
+                            <span class="star empty">★</span>
+                        }
+                    }
+                </div>
+        
+                <span class="review-count">
+                    (@review.TotalReviews)
+                </span>
+            </div>
+        }
+
+        <div class="prices">
+            <span class="price actual-price">
+                @Model.Product.ProductPrice.Price
+            </span>
+            @if (!string.IsNullOrEmpty(Model.Product.ProductPrice.OldPrice))
+            {
+                <span class="price old-price">
+                    @Model.Product.ProductPrice.OldPrice
+                </span>
+            }           
+        </div>
+
+        @if (Model.StockStatus != null)
+        {
+            <div class="stock-status @Model.StockStatus.CssClass">
+                <span class="stock-status-dot"></span>
+                @Model.StockStatus.Text
+            </div>
+        }
+
+      @*  @{
+          var stockClass = "in-stock";
+      
+          if (Model.StockQuantity <= 0)
+          {
+              stockClass = "out-of-stock";
+          }
+          else if (Model.StockQuantity < 10)
+          {
+              stockClass = "low-stock";
+          }
+          else if (Model.StockQuantity < 100)
+          {
+              stockClass = "limited-stock";
+          }
+      } *@
+
+@*        <div class="stock-status @stockClass">
+           <span class="stock-status-dot"></span>
+           @Model.StockStatus.Text
+       </div> *@
+
+        <div class="buttons"> 
+        @if (!Model.Product.ProductPrice.DisableBuyButton)
+        {
+            <!-- Top button -->
+            <button type="button"
+                    class="button-2 product-box-add-to-cart-button"
+                    onclick="AjaxCart.addproducttocart_catalog('@addToCartLink');return false;">
+                
+                <span class="cart-icon">
+                   @*  <i class="fas fa-shopping-cart"></i> *@
+                    <span class="cart-icon">🛒</span>
+                </span>
+        
+                @await LocalizationService.GetResourceAsync("ShoppingCart.AddToCart")
+            </button>
+        
+            <a class="limited-edition-offer-view-details"
+               href="/@Model.Product.SeName">
+                @await LocalizationService.GetResourceAsync("plugins.widgets.limitededitionoffer.viewdetails")
+            </a>
+        }
+
+        @*  @if (!Model.Product.ProductPrice.DisableBuyButton)
+         {
+             <!-- Top button -->
+             <button type="button"
+                     class="button-2 product-box-add-to-cart-button"
+                     onclick="AjaxCart.addproducttocart_catalog('@addToCartLink');return false;">
+                 @await LocalizationService.GetResourceAsync("ShoppingCart.AddToCart")
+             </button>
+         
+            <a class="limited-edition-offer-view-details"
+                 href="/@Model.Product.SeName"> 
+                 @await LocalizationService.GetResourceAsync("plugins.widgets.limitededitionoffer.viewdetails")
+             </a>
+         } *@
+       </div>
+</div>
+</article>

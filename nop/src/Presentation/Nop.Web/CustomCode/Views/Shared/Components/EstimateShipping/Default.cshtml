@@ -1,0 +1,103 @@
+@using Nop.Core.Http
+@using Nop.Web.CustomCode.Models
+@using Nop.Web.Framework.Mvc.Routing
+@model CustomShippingEstimateModel
+@inject Nop.Services.Localization.ILocalizationService localizationService
+
+<div class="ship-to-title">
+    <strong>@await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.ShipToTitle")</strong>
+</div>
+
+<div class="estimate-shipping-row shipping-address">
+    <div class="estimate-shipping-row-item address-item">
+        <div class="estimate-shipping-row">
+            <select asp-for="CountryId"
+                    asp-items="Model.AvailableCountries"
+                    class="estimate-shipping-address-control"
+                    data-trigger="country-select"
+                    data-url="@(Url.RouteUrl(NopRouteNames.Ajax.GET_STATES_BY_COUNTRY_ID))"
+                    data-stateprovince="#@Html.IdFor(model => model.StateProvinceId)"
+                    data-loading="#estimate-shipping-loading-progress"
+                    aria-label="@await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.Country")"></select>
+            <nop-required />
+        </div>
+    </div>
+    <div class="estimate-shipping-row-item address-item">
+        <div class="estimate-shipping-row">
+            <select asp-for="StateProvinceId"
+                    asp-items="Model.AvailableStates"
+                    class="estimate-shipping-address-control"
+                    aria-label="@await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.StateProvince")"></select>
+        </div>
+    </div>
+    <div class="estimate-shipping-row-item address-item">
+        <div class="estimate-shipping-row">
+            @if (Model.UseCity)
+            {
+                <input asp-for="City"
+                       class="estimate-shipping-address-control"
+                       placeholder="@await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.City")" />
+                <nop-required />
+            }
+            else
+            {
+                <input asp-for="ZipPostalCode"
+                       class="estimate-shipping-address-control"
+                       placeholder="@await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.ZipPostalCode")" />
+                <nop-required />
+            }
+        </div>
+    </div>
+</div>
+
+<div id="estimate-shipping-loading-progress" class="please-wait" style="display:none">
+    @await localizationService.GetResourceAsync("Common.WaitLabel")
+</div>
+
+<div class="choose-shipping-title">
+    <strong>@await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.ChooseShippingTitle")</strong>
+</div>
+
+<div class="shipping-options">
+    <div class="shipping-options-header">
+        <div class="estimate-shipping-row">
+            <div class="estimate-shipping-row-item-radio">
+            </div>
+            <div class="estimate-shipping-row-item shipping-item shipping-header-item">
+                @await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.ShippingOption.Name")
+            </div>
+            <div class="estimate-shipping-row-item shipping-item shipping-header-item">
+                @await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.ShippingOption.EstimatedDelivery")
+            </div>
+            <div class="estimate-shipping-row-item shipping-item shipping-header-item">
+                @await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.ShippingOption.Price")
+            </div>
+        </div>
+    </div>
+    <div class="shipping-options-body">
+        @if (Model.RateAvailable && !Model.HasRateError)
+        {
+            <div class="estimate-shipping-row shipping-option-row">
+                <div class="estimate-shipping-row-item-radio">
+                    <input type="radio" name="shippingoption" class="cc-checkbox-accent" value="@Model.RawShippingRate" checked="checked" />
+                </div>
+                <div class="estimate-shipping-row-item shipping-item">@Model.ShippingOptionName</div>
+                <div class="estimate-shipping-row-item shipping-item">@Model.EstimatedDeliveryText</div>
+                <div class="estimate-shipping-row-item shipping-item">@Model.EstimatedShippingRateFormatted</div>
+            </div>
+        }
+        else if (Model.HasRateError)
+        {
+            <div class="no-shipping-options cc-error-text">@Model.RateErrorMessage</div>
+        }
+        else
+        {
+            <div class="no-shipping-options">@await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.NoShippingOptions")</div>
+        }
+    </div>
+</div>
+
+<div class="apply-shipping-button-container">
+    <button type="button" class="button-2 apply-shipping-button">@await localizationService.GetResourceAsync("Shipping.EstimateShippingPopUp.SelectShippingOption.Button")</button>
+    <div class="message-failure"></div>
+</div>

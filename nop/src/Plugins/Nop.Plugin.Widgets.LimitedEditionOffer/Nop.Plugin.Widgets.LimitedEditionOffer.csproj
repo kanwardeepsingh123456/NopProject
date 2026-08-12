@@ -1,0 +1,82 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Copyright>Copyright © Nop Solutions, Ltd</Copyright>
+    <Company>Nop Solutions, Ltd</Company>
+    <Authors>Nop Solutions, Ltd</Authors>
+
+    <!-- Plugin output folder -->
+    <OutputPath>$(SolutionDir)\Presentation\Nop.Web\Plugins\Widgets.LimitedEditionOffer</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+
+    <!--
+      CRITICAL for nopCommerce plugin discovery.
+      By default the SDK appends the TFM to the output path, so files would
+      land in ...\Plugins\Widgets.LimitedEditionOffer\net9.0\ instead of
+      directly in ...\Plugins\Widgets.LimitedEditionOffer\. nopCommerce's
+      plugin scanner looks for plugin.json one level directly under the
+      plugin's folder - if it's nested under net9.0\, the plugin is silently
+      skipped (no error, it just never appears in Admin > Plugins).
+    -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Views\PublicInfo\**" />
+    <EmbeddedResource Remove="Views\PublicInfo\**" />
+    <None Remove="Views\PublicInfo\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Presentation\Nop.Web.Framework\Nop.Web.Framework.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Libraries\Nop.Services\Nop.Services.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Presentation\Nop.Web\Nop.Web.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+  </ItemGroup>
+
+  <!--
+    Root-cause fix for NU1202 (Humanizer.Core.<culture> packages pinned by the
+    transitive "Humanizer" 2.14.1 meta-package don't support net9.0). See
+    prior explanation - this override only affects this project's own
+    restore graph and is never copied to output (CopyLocalLockFileAssemblies
+    is false above), so it has no runtime effect.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Humanizer" Version="3.0.10" />
+  </ItemGroup>
+
+  <!--
+    IMPORTANT: this project uses plain Microsoft.NET.Sdk (a class library), not
+    Microsoft.NET.Sdk.Web/Razor - so plugin.json, Views\*.cshtml, and wwwroot\*
+    are auto-included as <None> items by the SDK's default glob, but with NO
+    CopyToOutputDirectory set, so nothing actually reaches the output folder.
+    Using <None Update="..."> (not <Content Update="...">) matches the item
+    type the default glob already created, so this correctly turns copying on
+    for each of them instead of silently matching zero items.
+  -->
+  <ItemGroup>
+    <None Update="plugin.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="logo.jpg" Condition="Exists('logo.jpg')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="**\*.cshtml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="wwwroot\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

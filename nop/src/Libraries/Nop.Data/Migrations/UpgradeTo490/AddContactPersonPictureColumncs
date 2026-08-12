@@ -1,0 +1,25 @@
+﻿using FluentMigrator;
+using Nop.Core.CustomCode.Domain.Customers;
+using Nop.Data.Extensions;
+using Nop.Data.Migrations;
+
+namespace Nop.Data.Migrations.UpgradeTo490;
+
+[NopSchemaMigration("2026-06-16 00:00:00", "Add PictureId column to ContactPerson")]
+public class AddContactPersonPictureColumn : ForwardOnlyMigration
+{
+    public override void Up()
+    {
+        var tableName = nameof(ContactPerson);
+        var columnName = nameof(ContactPerson.PictureId);
+
+        if (!Schema.Table(tableName).Column(columnName).Exists())
+        {
+            Alter.Table(tableName)
+                .AddColumn(columnName)
+                .AsInt32()
+                .NotNullable()
+                .WithDefaultValue(0);
+        }
+    }
+}

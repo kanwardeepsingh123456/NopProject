@@ -1,0 +1,77 @@
+﻿
+<div id="custom-tax-popup" style="display:none;">
+
+    <div class="tax-popup-content" style="padding:20px;">
+
+        <h3 style="margin-bottom:15px;">
+            Tax Confirmation
+        </h3>
+
+        <p style="margin-bottom:20px;">
+            Please select more than 1 product for tax exemption OR continue with tax calculation.
+            <br />
+            Do you want to proceed with tax?
+        </p>
+
+        <div style="text-align:right;">
+
+            <button type="button"
+                    id="btn-continue-tax"
+                    class="btn btn-primary">
+                Yes, Continue with Tax
+            </button>
+
+            <button type="button"
+                    id="btn-stay-page"
+                    class="btn btn-secondary"
+                    style="margin-left:10px;">
+                No, Go Back
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        // Initialize Kendo Window (nopCommerce style popup)
+        var taxWindow = $("#custom-tax-popup").kendoWindow({
+            width: "450px",
+            title: "Tax Validation",
+            visible: false,
+            modal: true,
+            actions: ["Close"],
+            close: function () {
+                // optional: nothing or reset state
+            }
+        }).data("kendoWindow");
+
+        // expose globally so checkout JS can open it
+        window.openCustomTaxPopup = function () {
+            taxWindow.center().open();
+        };
+
+        // YES → continue checkout
+        $("#btn-continue-tax").click(function () {
+            taxWindow.close();
+
+            // call global checkout submit (nopCommerce standard)
+            if (typeof submitOrder === "function") {
+                submitOrder();
+            }
+        });
+
+        // NO → stay on checkout page
+        $("#btn-stay-page").click(function () {
+            taxWindow.close();
+
+            // do nothing → user stays on same page
+        });
+
+    });
+</script>
+
+

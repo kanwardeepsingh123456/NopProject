@@ -1,0 +1,58 @@
+@model Nop.Plugin.Misc.CustomTax.Models.CustomTaxPopupModel
+
+<link rel="stylesheet" href="~/Plugins/Misc.CustomTax/wwwroot/css/customtax.css" />
+
+<div id="customTaxOverlay" class="custom-tax-overlay">
+
+    <div class="custom-tax-modal">
+
+        <h3 class="custom-tax-title">
+            @T("Plugins.Misc.CustomTax.Popup.Title")
+        </h3>
+
+        <p class="custom-tax-message">
+            @string.Format(
+                T("Plugins.Misc.CustomTax.Popup.Message").Text,
+                Model.FormattedAmount)
+        </p>
+
+        <div class="custom-tax-buttons">
+
+            <button type="button"
+                    id="customTaxBtnNo"
+                    class="button-2">
+                @T("Plugins.Misc.CustomTax.Popup.No")
+            </button>
+
+            <button type="button"
+                    id="customTaxBtnYes"
+                    class="button-1">
+                @T("Plugins.Misc.CustomTax.Popup.Yes")
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script asp-location="Footer" src="~/Plugins/Misc.CustomTax/wwwroot/js/customtax.js"></script>
+
+<script asp-location="Footer">
+
+$(function () {
+
+    if (window.CustomTaxPopup) {
+
+        CustomTaxPopup.init({
+
+            checkoutUrl: '@Url.RouteUrl("Checkout")'
+
+        });
+
+    }
+
+});
+
+</script>
+

@@ -1,0 +1,50 @@
+@model Nop.Plugin.Misc.CustomTax.Models.CustomTaxResultModel
+
+@if (Model != null && Model.IsTaxApplied && Model.CustomTaxAmount > 0)
+{
+    <div id="admin-custom-tax-row" class="form-group row" style="display:none;">
+        <div class="col-md-3">
+            <div class="label-wrapper">
+                <label class="col-form-label">@T("Plugins.Misc.CustomTax.Totals.CustomTax")</label>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="form-text-row">
+                @Model.CustomTaxAmount.ToString("C")
+                <span style="color:#888; font-size:0.85em;">(@Model.AppliedTaxPercent%)</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            function injectAdminCustomTaxRow() {
+                var customRow = document.getElementById('admin-custom-tax-row');
+                if (!customRow) return;
+
+                var taxGroup = null;
+                var groups = document.querySelectorAll('.card-body .form-group.row');
+                for (var i = 0; i < groups.length; i++) {
+                    var group = groups[i];
+                    var text = group.innerText || group.textContent;
+                    if (text.indexOf('Tax') > -1 && text.indexOf('Custom Tax') === -1) {
+                        taxGroup = group;
+                        break;
+                    }
+                }
+
+                if (taxGroup && taxGroup.parentNode) {
+                    customRow.style.display = 'flex';
+                    taxGroup.parentNode.insertBefore(customRow, taxGroup.nextSibling);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', injectAdminCustomTaxRow);
+            } else {
+                injectAdminCustomTaxRow();
+            }
+        })();
+    </script>
+}
+ 

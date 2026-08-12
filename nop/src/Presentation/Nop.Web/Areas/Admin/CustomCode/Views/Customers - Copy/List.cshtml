@@ -1,0 +1,123 @@
+﻿@using Nop.Web.Areas.Admin.CustomCode.Models.ContactPerson
+@using Nop.Web.Framework.Mvc.Razor
+@model ContactPersonSearchModel
+
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@inject Nop.Core.IWorkContext workContext
+@inject Nop.Services.Common.IGenericAttributeService genericAttributeService
+@inject Nop.Web.Framework.UI.INopHtmlHelper NopHtml
+ 
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = await localizationService.GetResourceAsync("Admin.Customers.ContactPerson");
+
+    NopHtml.SetActiveMenuItemSystemName("Customers list");
+
+    const string hideSearchBlockAttributeName = "ContactPersonListPage.HideSearchBlock";
+
+    var currentCustomer = await workContext.GetCurrentCustomerAsync();
+
+    var hideSearchBlock = await genericAttributeService.GetAttributeAsync<bool>(
+        currentCustomer,
+        hideSearchBlockAttributeName);
+}
+
+<form asp-controller="ContactPerson" asp-action="List" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @await localizationService.GetResourceAsync("Admin.Customers.ContactPerson")
+        </h1>
+        <div class="float-right">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-square-plus"></i>
+                @T("Admin.Common.AddNew")
+            </a>
+        </div>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="form-horizontal">
+
+                <div class="cards-group">
+
+                    <!-- SEARCH CARD -->
+                    <div class="card card-default card-search">
+                        <div class="card-body">
+
+                            <div class="search-body @(hideSearchBlock ? "closed" : "")">
+
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="SearchName" />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <nop-editor asp-for="SearchName" />
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="SearchZipPostalCode" />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <nop-editor asp-for="SearchZipPostalCode" />
+                                    </div>
+                                </div> 
+
+                                
+
+                                <div class="text-center">
+                                    <button type="button"
+                                            id="search-contactperson"
+                                            class="btn btn-primary btn-search">
+                                        <i class="fas fa-magnifying-glass"></i>
+                                        @await localizationService.GetResourceAsync("Admin.Common.Search")
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRID -->
+                  @*   <div class="card card-default">
+                        <div class="card-body">
+
+                            @{
+                                var gridModel = new DataTablesModel
+                                {
+                                    Name = "contactperson-grid",
+                                    UrlRead = new DataUrl("List", "ContactPerson", null),
+                                    SearchButtonId = "search-contactperson",
+                                    Length = Model.PageSize,
+                                    LengthMenu = Model.AvailablePageSizes
+                                };
+
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ContactPersonModel.Name))
+                                {
+                                    Title = await localizationService.GetResourceAsync("Admin.ContactPerson.Fields.Name")
+                                });
+
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ContactPersonModel.ZipPostalCode))
+                                {
+                                    Title = await localizationService.GetResourceAsync("Admin.ContactPerson.Fields.ZipPostalCode")
+                                });
+
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ContactPersonModel.Active))
+                                {
+                                    Title = await localizationService.GetResourceAsync("Admin.ContactPerson.Fields.Active"),
+                                    ClassName = NopColumnClassDefaults.CenterAll,
+                                    Render = new RenderBoolean()
+                                });
+                            }
+
+                            @await Html.PartialAsync("Table", gridModel)
+                        </div>
+                    </div> *@
+
+                </div>
+            </div>
+        </div>
+    </section>
+</form>

@@ -1,0 +1,21 @@
+@model Nop.Plugin.Misc.CustomTax.Models.CustomTaxResultModel
+
+@if (Model?.IsTaxApplied == true && Model.CustomTaxAmount > 0)
+{
+    <div class="custom-tax-row">
+        <table class="cart-total">
+            <tr>
+                <td class="cart-total-left">
+                    <label>
+                        @T("Plugins.Misc.CustomTax.Totals.CustomTax"):
+                    </label>
+                </td>
+                <td class="cart-total-right">
+                    <span class="value-summary">
+                        @Model.FormattedAmount
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </div>
+}

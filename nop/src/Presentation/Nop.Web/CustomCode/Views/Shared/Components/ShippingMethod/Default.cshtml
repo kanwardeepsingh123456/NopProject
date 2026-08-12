@@ -1,0 +1,61 @@
+@using Nop.Web.CustomCode.Models
+@model CustomShippingEstimateModel
+@inject Nop.Services.Localization.ILocalizationService localizationService
+
+<div class="cc-panel" id="cc-shipping-panel">
+    <h2 class="cc-panel-title">@await localizationService.GetResourceAsync("CustomCart.ShippingMethod.Title")</h2>
+
+    <!-- Option 1: Have Order Delivered - hosts the Estimate Shipping component -->
+    <label class="cc-radio-option">
+        <input type="radio" name="cc-fulfillment-method" class="cc-radio-input cc-checkbox-accent"
+               value="HaveOrderDelivered"
+               checked="@(Model.SelectedMethod == CustomFulfillmentMethod.HaveOrderDelivered ? "checked" : null)" />
+        <div class="cc-radio-content">
+            <div class="cc-radio-title">@await localizationService.GetResourceAsync("CustomCart.ShippingMethod.Delivered.Title")</div>
+            <div class="cc-radio-desc">@await localizationService.GetResourceAsync("CustomCart.ShippingMethod.Delivered.Description")</div>
+
+            <div id="cc-estimate-shipping-slot"
+                 style="display:@(Model.SelectedMethod == CustomFulfillmentMethod.HaveOrderDelivered ? "block" : "none")">
+                @await Component.InvokeAsync("EstimateShipping", new { shippingModel = Model })
+            </div>
+        </div>
+    </label>
+
+    <div class="cc-divider"></div>
+
+    <!-- Option 2: Use Own Transport Company -->
+    <label class="cc-radio-option">
+        <input type="radio" name="cc-fulfillment-method" class="cc-radio-input cc-checkbox-accent"
+               value="UseOwnTransport"
+               checked="@(Model.SelectedMethod == CustomFulfillmentMethod.UseOwnTransport ? "checked" : null)" />
+        <div class="cc-radio-content">
+            <div class="cc-radio-title">@await localizationService.GetResourceAsync("CustomCart.ShippingMethod.OwnTransport.Title")</div>
+            <div class="cc-radio-desc">@await localizationService.GetResourceAsync("CustomCart.ShippingMethod.OwnTransport.Description")</div>
+            <ul class="cc-warehouse-list">
+                @foreach (var wh in Model.Warehouses)
+                {
+                    <li><strong>@wh.Label (@wh.Code):</strong> @wh.FormattedAddress</li>
+                }
+            </ul>
+        </div>
+    </label>
+
+    <div class="cc-divider"></div>
+
+    <!-- Option 3: Click and Collect -->
+    <label class="cc-radio-option">
+        <input type="radio" name="cc-fulfillment-method" class="cc-radio-input cc-checkbox-accent"
+               value="ClickAndCollect"
+               checked="@(Model.SelectedMethod == CustomFulfillmentMethod.ClickAndCollect ? "checked" : null)" />
+        <div class="cc-radio-content">
+            <div class="cc-radio-title">@await localizationService.GetResourceAsync("CustomCart.ShippingMethod.ClickCollect.Title")</div>
+            <div class="cc-radio-desc">@await localizationService.GetResourceAsync("CustomCart.ShippingMethod.ClickCollect.Description")</div>
+            <ul class="cc-warehouse-list">
+                @foreach (var wh in Model.Warehouses)
+                {
+                    <li><strong>@wh.Label (@wh.Code):</strong> @wh.FormattedAddress</li>
+                }
+            </ul>
+        </div>
+    </label>
+</div>

@@ -1,0 +1,102 @@
+@model Nop.Plugin.Widgets.LimitedEditionOffer.Models.LimitedEditionOfferModel
+
+@using Nop.Web.Framework.UI
+@inject Nop.Web.Framework.UI.INopHtmlHelper NopHtml
+
+@{
+    // NOTE: newer nopCommerce moved these off the static Html.* extension
+    // methods and onto an injected INopHtmlHelper service exposed as NopHtml.
+    //
+    // Owl Carousel is loaded explicitly here (CDN) rather than assumed to
+    // already be present from the theme. In testing, some themes/pages only
+    // pull in Owl Carousel conditionally (e.g. only when a category/related-
+    // products carousel is already on that page), so the homepage can render
+    // without it - which shows up exactly as plain stacked full-width items
+    // with no sliding, since .owl-carousel/.owl-item have no effect until
+    // Owl Carousel's own JS+CSS actually run. Loading it here guarantees the
+    // carousel works regardless of what else is on the page. If your theme
+    // already loads Owl Carousel elsewhere, this is a harmless no-op replay
+    // of the same library, not a conflicting second carousel implementation.
+    NopHtml.AddCssFileParts("https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css");
+    NopHtml.AddCssFileParts("https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css");
+    NopHtml.AddScriptParts(ResourceLocation.Footer, "https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js");
+
+    NopHtml.AddScriptParts(ResourceLocation.Footer, "~/Plugins/Widgets.LimitedEditionOffer/wwwroot/js/limitededitionoffer.js");
+    NopHtml.AddCssFileParts("~/Plugins/Widgets.LimitedEditionOffer/wwwroot/css/limitededitionoffer.css");
+}
+
+@if (Model.Products.Any())
+{
+    <div class="limited-edition-offer home-page-section">
+        <div class="title">
+            <strong>@Model.Title</strong>
+        </div>
+
+        <div class="limited-edition-offer-divider" aria-hidden="true">
+            <span class="limited-edition-offer-divider-line"></span>
+            <span class="limited-edition-offer-divider-star">&#9733;</span>
+            <span class="limited-edition-offer-divider-line"></span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <div class="limited-edition-offer-subtitle">@Model.Description</div>
+        }
+        
+
+        <div class="limited-edition-offer-carousel"
+             data-autoplay="@(Model.CarouselAutoplay ? "true" : "false")"
+             data-autoplay-timeout="@Model.CarouselAutoplayTimeoutMs"
+             data-items-desktop="@(Math.Min(Model.ItemsPerSlideDesktop, Model.Products.Count))">
+            <div class="owl-carousel limited-edition-offer-items">
+                @foreach (var item in Model.Products)
+                {
+                    <div class="limited-edition-offer-item">
+                
+                        @if (item.DiscountPercentage.HasValue)
+                        {
+                            <div class="limited-edition-offer-badges">
+                                <span class="discount-badge">
+                                    -@item.DiscountPercentage%
+                                </span>
+                            </div>
+                        }
+                
+                        <div class="limited-edition-offer-card">
+                 
+
+                              @await Html.PartialAsync(
+                                    "~/Plugins/Widgets.LimitedEditionOffer/Views/Shared/Components/LimitedEditionOffer/_LimitedEditionProductBox.cshtml",                                   
+                                    item
+                                )
+                                                           
+                
+                        </div>
+                
+                    </div>
+                }
+                @* @foreach (var item in Model.Products)
+                {
+                    <div class="limited-edition-offer-item">
+                        <div class="limited-edition-offer-badges limited-edition-offer-badge-left">
+                            @if (item.DiscountPercentage.HasValue)
+                            {
+                                <span class="discount-badge">-@item.DiscountPercentage%</span>
+                            }
+                        </div>
+
+                        @await Html.PartialAsync("_ProductBox", item.Product)
+
+                        <a class="limited-edition-offer-view-details" href="@Url.RouteUrl("Product", new { SeName = item.Product.SeName })">
+                            View Details
+                        </a>
+
+                        <div class="stock-status @item.StockStatus.CssClass">
+                            <span class="stock-status-dot"></span>@item.StockStatus.Text
+                        </div>
+                    </div>
+                } *@
+            </div>
+        </div>
+    </div>
+}

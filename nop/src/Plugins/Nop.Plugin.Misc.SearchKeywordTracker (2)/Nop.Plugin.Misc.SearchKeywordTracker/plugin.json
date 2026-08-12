@@ -1,0 +1,10 @@
+﻿{
+  "Group": "Misc",
+  "FriendlyName": "Search Keyword Tracker",
+  "SystemName": "Nop.Plugin.Misc.SearchKeywordTracker",
+  "Version": "1.00",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Kanwardeep",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.SearchKeywordTracker.dll"
+}

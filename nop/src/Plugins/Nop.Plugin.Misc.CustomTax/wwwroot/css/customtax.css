@@ -1,0 +1,43 @@
+﻿.custom-tax-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0,0,0,.55);
+  z-index: 999999;
+}
+
+.custom-tax-modal {
+  width: 430px;
+  max-width: 90%;
+  background: #fff;
+  border-radius: 6px;
+  padding: 25px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.3);
+}
+
+.custom-tax-title {
+  margin: 0 0 15px;
+  font-size: 24px;
+  text-align: center;
+}
+
+.custom-tax-message {
+  text-align: center;
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
+.custom-tax-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+  .custom-tax-buttons button {
+    min-width: 110px;
+  }

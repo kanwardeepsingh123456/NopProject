@@ -1,0 +1,65 @@
+﻿@using Nop.Web.Areas.Admin.CustomCode.Models.Customers
+@model ContactPersonModel
+
+<div class="card-body">
+   @*  <div class="form-group row">
+        <nop-label class="col-md-3 col-form-label">Name</nop-label>
+        <div class="col-md-9">
+            <nop-editor asp-for="Name" asp-required="true" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+    </div> *@
+    <div class="form-group row">
+        <div class="col-md-3">
+            <nop-label asp-for="Name" />
+        </div>
+        <div class="col-md-9">
+            <nop-editor asp-for="Name" asp-required="true" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3">
+            <nop-label asp-for="ZipPostalCode" />
+        </div>
+        <div class="col-md-9">
+            <nop-editor asp-for="ZipPostalCode" asp-required="true" />
+            <span asp-validation-for="ZipPostalCode" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3">
+            <nop-label asp-for="Active" />
+        </div>
+        <div class="col-md-9">
+            <nop-editor asp-for="Active" asp-required="true" />
+            <span asp-validation-for="Active" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <div class="col-md-3">
+            <nop-label asp-for="ImageFile" />
+        </div>
+        <div class="col-md-9">
+            <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+            <span asp-validation-for="ImageFile"></span>
+            @* <small class="form-text text-muted">Maximum file size: 2 MB. Only images are allowed.</small>  *@
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.PictureUrl))
+    {
+        <div class="form-group row">
+            <div class="col-md-9 offset-md-3">
+                <img src="@Model.PictureUrl"
+                     alt="picture"
+                     style="max-width:200px;max-height:200px;" />
+            </div>
+        </div>
+    }
+
+</div>
+ 
+
+

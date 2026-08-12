@@ -1,0 +1,13 @@
+@* {{-- Views/Shared/Components/CustomTaxBreakdown/Default.cshtml --}} *@
+@model Nop.Plugin.Misc.CustomTax.Models.CustomTaxBreakdownModel
+
+@if (Model.Lines.Any())
+{
+    foreach (var line in Model.Lines)
+    {
+        <tr class="custom-tax-line">
+            <td class="custom-tax-name">@line.Name:</td>
+            <td class="custom-tax-value">@line.FormattedAmount</td>
+        </tr>
+    }
+}

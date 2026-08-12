@@ -1,0 +1,42 @@
+﻿@using Nop.Web.Areas.Admin.CustomCode.Models.ContactPerson
+@model ContactPersonSearchModel
+ 
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        Contact Person
+    </h1>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="card">
+            <div class="card-header">
+                <ul class="nav nav-tabs" id="contactperson-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#tab-info">Info</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#tab-address">Address</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card-body">
+                <div class="tab-content">
+
+                    <div id="tab-info" class="tab-pane fade show active">
+                        @await Html.PartialAsync("_CreateOrUpdate.Info", Model)
+                    </div>
+
+                    <div id="tab-address" class="tab-pane fade">
+                        @await Html.PartialAsync("_CreateOrUpdate.Addresses", Model)
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>

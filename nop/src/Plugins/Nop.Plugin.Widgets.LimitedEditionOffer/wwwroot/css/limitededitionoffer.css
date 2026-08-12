@@ -1,0 +1,599 @@
+/* ============================================================
+   Limited Edition Offer Widget
+   ============================================================ */
+
+.limited-edition-offer {
+  text-align: center;
+  margin: 40px 0;
+}
+
+  /* ---------------------------
+   Header
+---------------------------- */
+
+  .limited-edition-offer .title strong {
+    font-size: 32px;
+    font-weight: 800;
+    color: #1a1a1a;
+    letter-spacing: .2px;
+  }
+
+.limited-edition-offer-subtitle {
+  color: #7a7a7a;
+  margin: 10px 0 0;
+  font-size: 15px;
+}
+
+
+/* Divider */
+
+.limited-edition-offer-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0 26px;
+}
+
+.limited-edition-offer-divider-line {
+  width: 70px;
+  height: 1px;
+  background: #e7b96a;
+}
+
+.limited-edition-offer-divider-star {
+  color: #e7b96a;
+  font-size: 18px;
+}
+
+
+/* ============================================================
+   Carousel
+============================================================ */
+
+.limited-edition-offer-carousel {
+  position: relative;
+  padding: 0 46px;
+}
+
+.limited-edition-offer-items {
+  overflow: hidden;
+}
+
+
+.limited-edition-offer-item {
+  position: relative;
+  padding: 0 10px 25px;
+}
+
+
+
+/* ============================================================
+   Product Card
+============================================================ */
+
+.limited-edition-offer-card,
+.product-item {
+  position: relative;
+}
+
+
+.limited-edition-offer-item .product-item {
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  transition: transform .15s ease, box-shadow .15s ease;
+  overflow: visible;
+}
+
+
+  .limited-edition-offer-item .product-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0,0,0,.10);
+  }
+
+
+
+/* ============================================================
+   Product Image
+============================================================ */
+
+
+.limited-edition-offer-item .picture {
+  position: relative;
+  margin: -16px -16px 15px;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+
+
+  .limited-edition-offer-item .picture img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+
+
+
+/* ============================================================
+   Discount Badge
+============================================================ */
+
+
+.limited-edition-offer-badges {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  z-index: 5;
+}
+
+
+.discount-badge {
+  display: inline-block;
+  background: #e02020;
+  color: #fff;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 8px 0 8px 0;
+}
+
+
+
+/* ============================================================
+   Wishlist
+============================================================ */
+
+
+.add-to-wishlist-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid #ddd !important;
+  font-size: 0 !important;
+}
+
+
+  .add-to-wishlist-button::before {
+    content: "♡";
+    font-size: 20px;
+    color: #333;
+  }
+
+
+
+/* ============================================================
+ Product details
+============================================================ */
+
+
+.product-title,
+.product-title a {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-decoration: none;
+}
+
+
+
+.description {
+  color: #888;
+  font-size: 12px;
+  margin: 8px 0;
+}
+
+
+
+/* Rating */
+
+.product-rating-box {
+  margin: 8px auto;
+}
+
+
+
+/* ============================================================
+ Price
+============================================================ */
+
+
+.prices {
+  margin: 10px 0;
+}
+
+
+.actual-price {
+  color: #e02020;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+
+.old-price {
+  color: #999;
+  text-decoration: line-through;
+  font-size: 15px;
+  margin-right: 6px;
+}
+
+
+
+/* ============================================================
+ Stock Status
+============================================================ */
+
+
+.stock-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 10px auto 14px;
+}
+
+
+.stock-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+
+/* Stock types */
+
+
+.stock-status.in-stock {
+  color: #1e7e34;
+  background: #e6f7ea;
+}
+
+  .stock-status.in-stock .stock-status-dot {
+    background: #2ecc71;
+  }
+
+
+
+.stock-status.low-stock,
+.stock-status.out-of-stock {
+  color: #c0392b;
+  background: #fdecea;
+}
+
+
+  .stock-status.low-stock .stock-status-dot,
+  .stock-status.out-of-stock .stock-status-dot {
+    background: #e74c3c;
+  }
+
+
+.stock-status.limited-stock {
+  color: #b85c00;
+  background: #fff1e0;
+}
+
+
+  .stock-status.limited-stock .stock-status-dot {
+    background: #e67e22;
+  }
+
+
+
+/* ============================================================
+ Buttons
+============================================================ */
+
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+
+.product-box-add-to-cart-button {
+  width: 100%;
+  background: #1a1a1a !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 24px !important;
+  padding: 12px !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+
+
+  .product-box-add-to-cart-button:hover {
+    background: #333 !important;
+  }
+
+
+
+.add-to-compare-list-button {
+  display: none !important;
+}
+
+
+
+/* View Details */
+
+
+.limited-edition-offer-view-details {
+  display: block;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #1a1a1a;
+  border-radius: 24px;
+  color: #1a1a1a;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+
+  .limited-edition-offer-view-details:hover {
+    background: #1a1a1a;
+    color: white;
+  }
+
+
+
+/* ============================================================
+ Owl Navigation
+============================================================ */
+
+
+.limited-edition-offer-carousel .owl-nav button {
+  position: absolute;
+  top: 40%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff !important;
+  border: 1px solid #eee !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+
+
+
+.limited-edition-offer-carousel .owl-prev {
+  left: 0;
+}
+
+
+.limited-edition-offer-carousel .owl-next {
+  right: 0;
+}
+
+
+.limited-edition-offer-carousel .owl-nav span {
+  font-size: 25px;
+}
+
+
+
+/* Dots */
+
+
+.limited-edition-offer-carousel .owl-dots {
+  margin-top: 20px;
+}
+
+
+.limited-edition-offer-carousel .owl-dot span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+
+.limited-edition-offer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stock-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.stock-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Out of Stock - Red */
+.stock-status.out-of-stock {
+  background: #fdeaea;
+  color: #d32f2f;
+}
+
+  .stock-status.out-of-stock .stock-status-dot {
+    background: #d32f2f;
+  }
+
+/* Low Stock - Yellow */
+.stock-status.low-stock {
+  background: #fff8e1;
+  color: #f9a825;
+}
+
+  .stock-status.low-stock .stock-status-dot {
+    background: #f9a825;
+  }
+
+/* Limited Stock - Orange */
+.stock-status.limited-stock {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+
+  .stock-status.limited-stock .stock-status-dot {
+    background: #ef6c00;
+  }
+
+/* In Stock - Green */
+.stock-status.in-stock {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+  .stock-status.in-stock .stock-status-dot {
+    background: #2e7d32;
+  }
+
+.product-rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+  .product-rating .stars {
+    display: flex;
+    gap: 2px;
+  }
+
+    .product-rating .stars i {
+      color: #f7b500;
+      font-size: 18px;
+    }
+
+  .product-rating .review-count {
+    color: #666;
+    font-size: 16px;
+  }
+
+.product-rating {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* remove if you want left aligned */
+  gap: 6px;
+  margin: 10px 0;
+}
+
+  .product-rating .stars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+    .product-rating .stars i {
+      color: #FFC107;
+      font-size: 18px;
+    }
+
+  .product-rating .review-count {
+    font-size: 16px;
+    color: #666;
+    font-weight: 500;
+  }
+
+
+
+
+
+  /**/
+.product-rating-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.product-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.star {
+  font-size: 18px;
+  line-height: 1;
+}
+
+  /* Gold filled stars */
+  .star.filled {
+    color: #f5b900;
+  }
+
+  /* Empty stars */
+  .star.empty {
+    color: #ddd;
+  }
+
+  /* Half star effect */
+  .star.half {
+    background: linear-gradient( 90deg, #f5b900 50%, #ddd 50% );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+.review-count {
+  font-size: 14px;
+  color: #555;
+  font-weight: 500;
+}
+
+.product-box-add-to-cart-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cart-icon {
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/**/
+
+/* ============================================================
+ Responsive
+============================================================ */
+
+
+@media(max-width:768px) {
+
+
+  .limited-edition-offer .title strong {
+    font-size: 24px;
+  }
+
+
+  .limited-edition-offer-carousel {
+    padding: 0 30px;
+  }
+}

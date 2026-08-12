@@ -1,0 +1,11 @@
+{
+  "Group": "Misc",
+  "FriendlyName": "Address Validator (Geoapify)",
+  "SystemName": "Misc.Tmotions.AddressValidator",
+  "Version": "1.00",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Tmotions",
+  "DisplayOrder": 1,
+  "FileName": "Tmotions.Plugin.Misc.AddressValidator.dll",
+  "Description": "Validates customer addresses against the Geoapify Geocoding API when an address is saved, on the frontend (registration, address book, checkout billing/shipping, guest checkout) and in the admin area (Customers > Addresses)."
+}
