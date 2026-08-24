@@ -1,0 +1,590 @@
+.cc-checkout-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #26292c;
+}
+
+.cc-checkout-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 20px;
+    color: #1c1e21;
+}
+
+.cc-step {
+    border: 1px solid #e5e7eb;
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.cc-step-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #6b7280;
+    background: #f4f4f5;
+}
+
+.cc-step-header-active {
+    background: #f5c518;
+    color: #1c1e21;
+}
+
+.cc-step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #e5e7eb;
+    color: #6b7280;
+}
+
+.cc-step-header-active .cc-step-badge {
+    background: #ffffff;
+    color: #1c1e21;
+}
+
+.cc-step-completed .cc-step-header {
+ /* color: #16a34a;*/
+  color: #f5c518;
+}
+
+.cc-step-body {
+    padding: 20px 24px 28px;
+}
+
+.cc-step-body > * + * {
+    margin-top: 18px;
+}
+
+.cc-step-help {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.cc-address-heading {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1c1e21;
+    margin: 0;
+}
+
+.cc-step-error {
+    font-size: 13px;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 3px;
+    padding: 10px 14px;
+}
+
+.cc-step-continue-wrap {
+    display: flex;
+    justify-content: center;
+    padding-top: 8px;
+}
+
+.cc-step-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+.cc-back-btn {
+    background: transparent;
+    color: #374151;
+    font-weight: 600;
+    font-size: 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    padding: 13px 32px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.cc-back-btn:hover {
+    background: #f4f4f5;
+}
+
+/* Hides core's own native continue/confirm button once we've taken over
+   triggering it via our visible Back/Continue pair (see customcheckout.js
+   wireInjectedContainer). */
+.cc-native-continue-hidden {
+    display: none !important;
+}
+
+.cc-continue-btn {
+    background: #f5c518;
+    color: #1c1e21;
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    border-radius: 3px;
+    padding: 14px 56px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.cc-continue-btn:hover {
+    background: #e6b800;
+}
+
+.cc-continue-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .cc-checkout-title {
+        font-size: 22px;
+    }
+
+    .cc-step-header {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .cc-step-body {
+        padding: 16px;
+    }
+
+    .cc-continue-btn {
+        width: 100%;
+        padding: 14px 0;
+    }
+
+    .cc-step-nav {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .cc-back-btn {
+        width: 100%;
+        padding: 14px 0;
+    }
+
+    .cc-form-row-split {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---- Address step fields (used by the local _CheckoutBillingAddress /
+   _CheckoutShippingAddress partials) ---- */
+
+.cc-field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.cc-text-input,
+.cc-select,
+.cc-address-select {
+    width: 100%;
+   /* padding: 9px 10px;*/
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    font-size: 13px;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.cc-form-row {
+    margin-bottom: 14px;
+}
+
+.cc-form-row-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.cc-existing-address {
+    margin-bottom: 16px;
+}
+
+/* ---- Address card + Select Address popup (Contact Details step) ---- */
+
+.cc-address-card {
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #1c1e21;
+    line-height: 1.5;
+}
+
+.cc-address-card .cc-address-card-name {
+    font-weight: 600;
+}
+
+.cc-address-card .cc-address-card-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 16px;
+}
+
+.cc-address-card-actions a {
+    font-size: 12px;
+    color: #1a73e8;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.cc-address-radio-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.cc-address-radio-item {
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.cc-address-radio-item.cc-address-radio-item-selected {
+    border-color: #f5c518;
+    background: #fffbea;
+}
+
+.cc-address-radio-item input[type="radio"] {
+    margin-top: 3px;
+    accent-color: #f5c518;
+}
+
+.cc-address-radio-item-edit {
+    margin-left: auto;
+    font-size: 12px;
+    color: #1a73e8;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.cc-add-new-address-btn {
+    background: none;
+    border: 1px dashed #9ca3af;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    width: 100%;
+}
+
+.cc-modal-error {
+    background: #fdecea;
+    color: #b3261e;
+    border-radius: 3px;
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.cc-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #1c1e21;
+    cursor: pointer;
+}
+
+.cc-checkbox-accent {
+    width: 16px;
+    height: 16px;
+    accent-color: #f5c518;
+    cursor: pointer;
+}
+
+/* ================================================================ */
+/* STEP 4: CONFIRM ORDER                                            */
+/* ================================================================ */
+
+.cc-confirm-warnings {
+    margin-bottom: 16px;
+}
+
+.cc-confirm-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ---- shared light-gray panel look ---- */
+
+.cc-confirm-panel {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 2px;
+    padding: 16px;
+}
+
+.cc-confirm-panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #1c1e21;
+}
+
+.cc-confirm-panel-title-spaced {
+    margin-top: 18px;
+}
+
+.cc-confirm-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: #1c1e21;
+}
+
+.cc-confirm-section-desc {
+    font-size: 12px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.cc-confirm-divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 8px 0 12px;
+}
+
+.cc-confirm-divider-spaced {
+    margin: 14px 0;
+}
+
+/* ---- top row: Contact Details | Shipping Method/Payment ---- */
+
+.cc-confirm-top-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.cc-confirm-row {
+    display: flex;
+    gap: 16px;
+    padding: 6px 0;
+    font-size: 12px;
+    color: #1c1e21;
+}
+
+.cc-confirm-label {
+    flex: 0 0 110px;
+    color: #6b7280;
+}
+
+.cc-confirm-value {
+    flex: 1;
+}
+
+.cc-confirm-value-strong {
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.cc-confirm-value-link {
+    color: #2563eb;
+}
+
+.cc-confirm-address {
+    color: #6b7280;
+    line-height: 1.6;
+}
+
+/* ---- "Use Own Transport" pickup strip ---- */
+
+.cc-confirm-transport-section {
+    padding: 4px 0 0;
+}
+
+/* ---- items table ---- */
+
+.cc-confirm-items-wrap {
+    overflow-x: auto;
+}
+
+.cc-confirm-items-table {
+    font-size: 12px;
+}
+
+.cc-confirm-items-table thead th {
+    background: #f9fafb;
+    font-size: 11px;
+    text-transform: none;
+}
+
+.cc-confirm-item-name {
+    font-weight: 600;
+    color: #1c1e21;
+    font-size: 12px;
+}
+
+.cc-confirm-item-uom {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+/* ---- terms of service ---- */
+
+.cc-confirm-terms-of-service {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.cc-confirm-terms-of-service .read {
+    margin-left: 4px;
+    color: #1c1e21;
+    text-decoration: underline;
+}
+
+/* ---- bottom row: Special Instructions | Order Summary ---- */
+
+.cc-confirm-bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.cc-confirm-field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1c1e21;
+    margin: 0 0 8px;
+}
+
+.cc-confirm-field-label:not(:first-child) {
+    margin-top: 14px;
+}
+
+.cc-confirm-textarea {
+    width: 100%;
+    min-height: 140px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 2px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.cc-confirm-textarea::placeholder {
+    color: #9ca3af;
+}
+
+.cc-confirm-text-input {
+    width: 100%;
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 2px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.cc-confirm-discount-row {
+    display: flex;
+    gap: 8px;
+}
+
+.cc-confirm-discount-input {
+    flex: 1;
+}
+
+.cc-confirm-apply-btn {
+    flex: 0 0 auto;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    background: #1c1e21;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.cc-confirm-apply-btn:hover {
+    background: #000;
+}
+
+.cc-confirm-summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #1c1e21;
+    padding: 5px 0;
+}
+
+.cc-confirm-summary-row-total {
+    font-size: 15px;
+    font-weight: 700;
+    padding-top: 8px;
+}
+
+@media (max-width: 900px) {
+    .cc-confirm-top-grid,
+    .cc-confirm-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cc-meta-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .cc-meta-sep {
+        display: none;
+    }
+}
+
+/* Step 4 only: full-width yellow Confirm Order button per reference
+   , Back kept above it (still fully functional, just not
+   fighting for horizontal space with the primary action). Scoped to
+   #cc-step-confirm-order so Steps 1-3's Back/Continue pairs are
+   untouched. */
+#cc-step-confirm-order .cc-step-nav {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+}
+
+#cc-step-confirm-order .cc-continue-btn {
+    width: 100%;
+    padding: 14px 0;
+}
+
+#cc-step-confirm-order .cc-back-btn {
+    align-self: flex-start;
+}

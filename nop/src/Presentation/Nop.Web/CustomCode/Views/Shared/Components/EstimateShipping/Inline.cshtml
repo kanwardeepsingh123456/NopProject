@@ -1,0 +1,10 @@
+﻿@model CustomShippingEstimateModel
+@using Nop.Web.CustomCode.Models
+    
+@await Html.PartialAsync(
+    "~/CustomCode/Views/Shared/Components/EstimateShipping/_Panel.cshtml",
+    Model)
+     
+
+<script asp-location="Footer" src="~/CustomCode/js/customEstimateShipping.js"></script>
+ 

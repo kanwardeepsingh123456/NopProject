@@ -1,0 +1,155 @@
+﻿@model CheckoutPaymentMethodModel
+
+@using Nop.Web.Models.Checkout
+@using Nop.Web.Framework.UI
+@using Nop.Web.Framework.Infrastructure
+@using Nop.Web.Components
+@using Nop.Core.Http
+
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@inject INopHtmlHelper NopHtml
+
+@{
+    NopHtml.AddPageCssClassParts("html-payment-method-page");
+}
+
+<div class="cc-native-payment-method">
+
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new
+    {
+        widgetZone = PublicWidgetZones.CheckoutPaymentMethodTop,
+        additionalData = Model
+    })
+
+    <div class="section payment-method">
+
+        <form id="cc-payment-method-form"
+              asp-route="@NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            @* ==========================================================
+               Reward Points
+               ========================================================== *@
+
+            @if (Model.DisplayRewardPoints && Model.PaymentMethods.Count > 0)
+            {
+                <div class="use-reward-points">
+
+                    <input asp-for="UseRewardPoints" />
+
+                    <label asp-for="UseRewardPoints">
+                        @string.Format(
+                            await localizationService.GetResourceAsync("Checkout.UseRewardPoints"),
+                            Model.RewardPointsToUse,
+                            Model.RewardPointsBalance,
+                            Model.RewardPointsToUseAmount)
+                    </label>
+
+                    @if (Model.RewardPointsEnoughToPayForOrder)
+                    {
+                        <script asp-location="Footer">
+                                            $(function () {
+                                                $("#@Html.IdFor(model => model.UseRewardPoints)")
+                                                    .on("change", toggleCcUseRewardPoints);
+
+                                                toggleCcUseRewardPoints();
+                                            });
+
+                                            function toggleCcUseRewardPoints() {
+                                                if ($("#@Html.IdFor(model => model.UseRewardPoints)").is(":checked")) {
+                                                    $("#cc-payment-method-block").hide();
+                                                } else {
+                                                    $("#cc-payment-method-block").show();
+                                                }
+                                            }
+                        </script>
+                    }
+                </div>
+            }
+
+            @* ==========================================================
+               REAL nopCommerce Payment Methods
+               ========================================================== *@
+
+            @if (Model.PaymentMethods != null && Model.PaymentMethods.Count > 0)
+            {
+                <ul class="method-list" id="cc-payment-method-block">
+
+                    @for (var i = 0; i < Model.PaymentMethods.Count; i++)
+                    {
+                        var paymentMethod = Model.PaymentMethods[i];
+
+                        var paymentMethodName = paymentMethod.Name;
+                                               
+                        <li>
+                            <div class="method-name">
+
+                                @* Payment plugin logo *@
+                                @if (!string.IsNullOrEmpty(paymentMethod.LogoUrl))
+                                {
+                                    <div class="payment-logo">
+                                        <label for="cc-paymentmethod_@(i)">
+                                            <img src="@paymentMethod.LogoUrl"
+                                                 alt="@paymentMethodName" />
+                                        </label>
+                                    </div>
+                                }
+
+                                <div class="payment-details">
+
+
+                                    <input id="cc-paymentmethod_@(i)"
+                                           type="radio"
+                                           name="paymentmethod"
+                                           value="@paymentMethod.PaymentMethodSystemName"
+                                           checked="@paymentMethod.Selected" />
+
+                                    <label for="cc-paymentmethod_@(i)">
+                                        @paymentMethodName
+                                    </label>
+
+                                    @if (!string.IsNullOrEmpty(paymentMethod.Description))
+                                    {
+                                        <div class="payment-description">
+                                            @Html.Raw(paymentMethod.Description)
+                                        </div>
+                                    }
+
+                                </div>
+                            </div>
+                        </li>
+                    }
+
+                </ul>
+
+                <div class="buttons cc-native-payment-buttons">
+
+                    <button type="submit"
+                            name="nextstep"
+                            value="true"
+                            class="button-1 payment-method-next-step-button cc-native-payment-continue">
+                        @await localizationService.GetResourceAsync("Checkout.NextButton")
+                    </button>
+
+                </div>
+            }
+            else
+            {
+                <div class="message-error">
+                    @await localizationService.GetResourceAsync("Checkout.NoPaymentMethods")
+                </div>
+            }
+
+        </form>
+
+    </div>
+
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new
+    {
+        widgetZone = PublicWidgetZones.CheckoutPaymentMethodBottom,
+        additionalData = Model
+    })
+
+</div>

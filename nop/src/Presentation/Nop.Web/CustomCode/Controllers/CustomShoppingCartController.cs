@@ -1,15 +1,15 @@
-﻿using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Mvc.Rendering;										   
 using Nop.Core;
 using Nop.Core.Domain.Orders;
-using Nop.Services.Catalog;
+using Nop.Services.Common;
+using Nop.Services.Customers;
 using Nop.Services.Localization;
 using Nop.Services.Orders;
 using Nop.Web.CustomCode.Factories;
-using Nop.Web.Framework.Mvc.Filters;
+using Nop.Web.CustomCode.Pdf;
 
 namespace Nop.Web.CustomCode.Controllers
 {
@@ -21,28 +21,79 @@ namespace Nop.Web.CustomCode.Controllers
     /// </summary>
     public partial class CustomShoppingCartController : Controller
     {
+        #region Fields
+
         private readonly ICustomCartModelFactory _customCartModelFactory;
         private readonly IShoppingCartService _shoppingCartService;
         private readonly IWorkContext _workContext;
         private readonly IStoreContext _storeContext;
-        private readonly IProductService _productService;
+        private readonly IPdfService _pdfService;
+        private readonly IOrderTotalCalculationService _orderTotalCalculationService;
         private readonly ILocalizationService _localizationService;
+        private readonly ICustomerService _customerService;
+		private readonly ICompositeViewEngine _viewEngine;
+        private readonly ITempDataProvider _tempDataProvider;
+        											  
+        #endregion
 
+        #region Ctor
         public CustomShoppingCartController(
-            ICustomCartModelFactory customCartModelFactory,
-            IShoppingCartService shoppingCartService,
-            IWorkContext workContext,
-            IStoreContext storeContext,
-            IProductService productService,
-            ILocalizationService localizationService)
+           ICustomCartModelFactory customCartModelFactory,
+           IShoppingCartService shoppingCartService,
+           IWorkContext workContext,
+           IStoreContext storeContext,
+           IPdfService pdfService,
+           IOrderTotalCalculationService orderTotalCalculationService,
+           ILocalizationService localizationService,
+           ICustomerService customerService,
+           ICompositeViewEngine viewEngine,
+           ITempDataProvider tempDataProvider)
         {
             _customCartModelFactory = customCartModelFactory;
             _shoppingCartService = shoppingCartService;
             _workContext = workContext;
             _storeContext = storeContext;
-            _productService = productService;
+            _pdfService = pdfService;
+            _orderTotalCalculationService = orderTotalCalculationService;
             _localizationService = localizationService;
+            _customerService = customerService;
+				       _viewEngine = viewEngine;
+            _tempDataProvider = tempDataProvider;					 
         }
+        #endregion
+
+        /// <summary>
+        /// Renders a partial view to an HTML string, for building the
+        /// multi-part JSON response SelectShippingOption returns (updated
+        /// options list + updated order totals in one AJAX round trip).
+        /// Local helper - no assumption is made about a pre-existing
+        /// framework extension for this.
+        /// </summary>
+        private async Task<string> RenderPartialViewToStringAsync(string viewPath, object model)
+        {
+            ViewData.Model = model;
+
+            await using var writer = new StringWriter();
+
+            var viewResult = _viewEngine.GetView(executingFilePath: null, viewPath: viewPath, isMainPage: false);
+            if (!viewResult.Success)
+            {
+                var message = await _localizationService.GetResourceAsync("ViewNotFound");
+                throw new InvalidOperationException($"{message}: {viewPath}");
+            }            
+
+            var viewContext = new ViewContext(
+                ControllerContext,
+                viewResult.View,
+                ViewData,
+                new TempDataDictionary(HttpContext, _tempDataProvider),
+                writer,
+                new HtmlHelperOptions());
+
+            await viewResult.View.RenderAsync(viewContext);
+            return writer.ToString();
+        }
+        #region Methods
 
         [HttpGet]
         public virtual async Task<IActionResult> Cart()
@@ -52,7 +103,7 @@ namespace Nop.Web.CustomCode.Controllers
         }
 
         [HttpPost]
-        [IgnoreAntiforgeryToken] // called via fetch(); add token handling if CSRF policy requires it
+        [IgnoreAntiforgeryToken]
         public virtual async Task<IActionResult> UpdateQuantity(int itemId, int quantity)
         {
             if (quantity < 1)
@@ -90,35 +141,33 @@ namespace Nop.Web.CustomCode.Controllers
         public virtual async Task<IActionResult> RemoveItem(int itemId)
         {
             var customer = await _workContext.GetCurrentCustomerAsync();
+            var store = await _storeContext.GetCurrentStoreAsync();
+
             await _shoppingCartService.DeleteShoppingCartItemAsync(
                 await GetCartItemAsync(customer, itemId));
 
-            return Json(new { success = true });
-        }
+            // Detect whether the cart is now empty using the same
+            // GetShoppingCartAsync call already used throughout this
+            // controller/factory to read the cart - no new detection
+            // logic.
+            var remainingCart = await _shoppingCartService.GetShoppingCartAsync(
+                customer, ShoppingCartType.ShoppingCart, store.Id);
 
-        [HttpPost]
-        [IgnoreAntiforgeryToken]
-        public virtual async Task<IActionResult> SaveForLater(int itemId)
-        {
-            var customer = await _workContext.GetCurrentCustomerAsync();
-            var store = await _storeContext.GetCurrentStoreAsync();
-            var item = await GetCartItemAsync(customer, itemId);
-            if (item == null)
-                return NotFound();
+            if (remainingCart.Any())
+                return Json(new { success = true, cartEmpty = false });
 
-            // Move: add to Wishlist, then remove from Cart - both via core service,
-            // matching exactly what the stock "Save for later" link does.
-            var warnings = await _shoppingCartService.AddToCartAsync(
-                customer, await _productService.GetProductByIdAsync(item.ProductId),
-                ShoppingCartType.Wishlist, store.Id, item.AttributesXml,
-                item.CustomerEnteredPrice, item.RentalStartDateUtc, item.RentalEndDateUtc,
-                item.Quantity);
+            // Cart is now empty - clear any applied coupon(s) so a new
+            // cart/order doesn't retain the previous discount (reuses
+            // the same coupon-removal helper used by "Remove coupon" in
+            // the Order Summary panel).
+            await _customCartModelFactory.ClearAppliedCouponsAsync(customer);
 
-            if (warnings.Any())
-                return Json(new { success = false, message = string.Join(" ", warnings) });
-
-            await _shoppingCartService.DeleteShoppingCartItemAsync(item);
-            return Json(new { success = true });
+            return Json(new
+            {
+                success = true,
+                cartEmpty = true,
+                redirectUrl = Url.RouteUrl("Homepage")
+            });
         }
 
         [HttpPost]
@@ -136,7 +185,7 @@ namespace Nop.Web.CustomCode.Controllers
             return Json(new { success = true });
         }
 
-        [HttpPost]
+         [HttpPost]
         [IgnoreAntiforgeryToken]
         public virtual async Task<IActionResult> EstimateShipping(
             string method, string city, int? stateProvinceId, string zipPostalCode, int? countryId)
@@ -147,18 +196,49 @@ namespace Nop.Web.CustomCode.Controllers
             var shippingModel = await _customCartModelFactory.PrepareShippingEstimateModelAsync(
                 parsedMethod, city, stateProvinceId, zipPostalCode, countryId);
 
-            // Re-renders the SAME partial used on initial page load - one
-            // markup source for both server-rendered and AJAX-refreshed states.
-            return PartialView("~/CustomCode/Views/Shared/Components/ShippingMethod/Default.cshtml", shippingModel);
+            shippingModel.DisplayMode = Models.ShippingDisplayMode.Inline;
+             
+            return PartialView(
+                "~/CustomCode/Views/Shared/Components/EstimateShipping/_ShippingOptionsList.cshtml",
+                shippingModel);
         }
+
+        /// <summary>
+        /// Persists which specific shipping RATE the customer picked from
+        /// the Estimate Shipping options table ("Apply" only recomputes the
+        /// list for an address; this is the per-row selection). Reuses
+        /// ICustomCartModelFactory.SelectShippingOptionAsync, which itself
+        /// reuses PrepareShippingEstimateModelAsync and the stock
+        /// IGenericAttributeService - no new rate-calculation logic is
+        /// introduced here.
+        /// </summary>
+        [HttpPost]
+        [IgnoreAntiforgeryToken]
+        public virtual async Task<IActionResult> SelectShippingOption(
+            string combinedValue, string city, int? stateProvinceId, string zipPostalCode, int? countryId)
+        {
+            var shippingModel = await _customCartModelFactory.SelectShippingOptionAsync(
+                combinedValue, city, stateProvinceId, zipPostalCode, countryId);
+
+            var summaryModel = await _customCartModelFactory.PrepareOrderSummaryModelAsync(shippingModel);
+
+            return Json(new
+            {
+                success = true,
+                optionsHtml = await RenderPartialViewToStringAsync(
+                    "~/CustomCode/Views/Shared/Components/EstimateShipping/_ShippingOptionsList.cshtml",
+                    shippingModel),
+                orderTotalsHtml = await RenderPartialViewToStringAsync(
+                    "~/CustomCode/Views/Shared/Components/CustomOrderSummary/Default.cshtml",
+                    summaryModel)
+            });
+        }
+
 
         [HttpPost]
         [IgnoreAntiforgeryToken]
         public virtual async Task<IActionResult> SelectShippingMethod(string method)
         {
-            // Selecting "Use Own Transport" / "Click and Collect" clears the
-            // address-dependent fields and recalculates with a zero carrier
-            // fee via the same factory method used for the delivered option.
             return await EstimateShipping(method, city: null, stateProvinceId: null, zipPostalCode: null, countryId: null);
         }
 
@@ -174,37 +254,48 @@ namespace Nop.Web.CustomCode.Controllers
                 parsedMethod, city, stateProvinceId, zipPostalCode, countryId);
             var summaryModel = await _customCartModelFactory.PrepareOrderSummaryModelAsync(shippingModel);
 
-            return PartialView("~/CustomCode/Views/Shared/Components/OrderSummary/Default.cshtml", summaryModel);
+            return PartialView("~/CustomCode/Views/Shared/Components/CustomOrderSummary/Default.cshtml", summaryModel);
         }
+               
 
         [HttpPost]
         [IgnoreAntiforgeryToken]
         public virtual async Task<IActionResult> ApplyCoupon(
-            string couponCode, string method, string city, int? stateProvinceId, string zipPostalCode, int? countryId)
+                      string couponCode,
+                      string method,
+                      string city,
+                      int? stateProvinceId,
+                      string zipPostalCode,
+                      int? countryId)
         {
-            if (!Enum.TryParse<Models.CustomFulfillmentMethod>(method, true, out var parsedMethod))
-                parsedMethod = Models.CustomFulfillmentMethod.HaveOrderDelivered;
+            if (!Enum.TryParse<Models.CustomFulfillmentMethod>(
+                method,
+                true,
+                out var parsedMethod))
+            {
+                parsedMethod =
+                    Models.CustomFulfillmentMethod.HaveOrderDelivered;
+            }
 
-            var shippingModel = await _customCartModelFactory.PrepareShippingEstimateModelAsync(
-                parsedMethod, city, stateProvinceId, zipPostalCode, countryId);
-            var summaryModel = await _customCartModelFactory.ApplyCouponCodeAsync(couponCode, shippingModel);
+            var shippingModel =
+                await _customCartModelFactory
+                    .PrepareShippingEstimateModelAsync(
+                        parsedMethod,
+                        city,
+                        stateProvinceId,
+                        zipPostalCode,
+                        countryId);
 
-            return PartialView("~/CustomCode/Views/Shared/Components/OrderSummary/Default.cshtml", summaryModel);
+            var summaryModel =
+                await _customCartModelFactory
+                    .ApplyCouponCodeAsync(
+                        couponCode,
+                        shippingModel);
+
+            return PartialView(
+                "~/CustomCode/Views/Shared/Components/CustomOrderSummary/Default.cshtml",
+                summaryModel);
         }
-
-        //[HttpGet]
-        //public virtual async Task<IActionResult> DownloadPdf()
-        //{
-        //    var model = await _customCartModelFactory.PrepareCustomCartModelAsync();
-
-        //    // Simple tabular PDF export using the iText7 libraries already
-        //    // referenced by nopCommerce core (Nop.Services.Pdf) - no new
-        //    // third-party dependency introduced, no core PDF service edited.
-        //    using var stream = new MemoryStream();
-        //    CustomCartPdfBuilder.Build(stream, model);
-        //    return File(stream.ToArray(), "application/pdf", "shopping-cart.pdf");
-        //}
-
         private async Task<ShoppingCartItem> GetCartItemAsync(Core.Domain.Customers.Customer customer, int itemId)
         {
             var store = await _storeContext.GetCurrentStoreAsync();
@@ -212,5 +303,32 @@ namespace Nop.Web.CustomCode.Controllers
                 customer, ShoppingCartType.ShoppingCart, store.Id);
             return cart.FirstOrDefault(x => x.Id == itemId);
         }
+
+        [HttpGet]
+        public virtual async Task<IActionResult> DownloadPdf()
+        {
+            var model =
+                await _customCartModelFactory.PrepareCustomCartModelAsync();
+
+            if (model?.Items == null || !model.Items.Any())
+                return BadRequest(await _localizationService.GetResourceAsync("EmptyShoppingCart"));
+
+            await _customCartModelFactory.PrepareCartPdfMetadataAsync(model);
+														  
+            await using var pdfStream = new MemoryStream();
+
+            await CustomCartPdfBuilder.BuildAsync(
+                pdfStream,
+                model, _localizationService);
+
+            var pdfBytes = pdfStream.ToArray();
+
+            return File(
+                pdfBytes,
+                "application/pdf",
+                "shopping-cart.pdf");
+        }
+            
+        #endregion
     }
 }

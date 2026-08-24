@@ -208,6 +208,37 @@
     padding: 24px;
 }
 
+
+/* Estimate Shipping options list (Cart page / #cc-estimate-shipping-panel).
+   These classes were previously completely unstyled anywhere in the
+   project, so the estimated-delivery text - though already present in
+   the markup returned by the shared _ShippingOptionsList.cshtml partial -
+   rendered as an inline span with no spacing/line-break right next to
+   the method name, making it easy to miss on the Cart page's narrower
+   layout. This does not touch checkout's own CSS file and changes
+   nothing else. */
+.cc-shipping-option-main {
+    display: block;
+}
+
+.cc-shipping-option-name {
+    font-weight: 600;
+    color: #1c1e21;
+}
+
+.cc-shipping-option-delivery {
+    display: block;
+    font-size: 12px;
+    color: #4b5563;
+    margin-top: 2px;
+}
+
+.cc-shipping-option-description {
+    display: block;
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 2px;
+}
 .cc-panel-title {
     font-size: 15px;
     font-weight: 700;
@@ -412,6 +443,17 @@
     margin-top: 4px;
 }
 
+	.cc-remove-coupon-link {
+    margin-left: 8px;
+    font-size: 12px;
+    color: #6b7280;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.cc-remove-coupon-link:hover {
+    color: #374151;
+}					
 .cc-summary-row {
     display: flex;
     justify-content: space-between;
@@ -454,6 +496,9 @@
     text-decoration: none;
     margin-top: 16px;
     box-sizing: border-box;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
 }
 
 .cc-checkout-btn:hover {
@@ -464,6 +509,146 @@
 @media (max-width: 900px) {
     .cc-checkout-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* ---- Terms & Conditions modal ---- */
+
+body.cc-modal-open {
+    overflow: hidden;
+}
+
+.cc-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 16px;
+    overflow-y: auto;
+}
+
+.cc-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 640px;
+    border-radius: 2px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    max-height: 88vh;
+}
+
+.cc-modal:focus {
+    outline: none;
+}
+
+.cc-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.cc-modal-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+    color: #1c1e21;
+}
+
+.cc-modal-close {
+    font-size: 13px;
+    color: #374151;
+    text-decoration: underline;
+    white-space: nowrap;
+    margin-top: 4px;
+}
+
+.cc-modal-body {
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #374151;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+}
+
+.cc-modal-body p {
+    margin: 0 0 14px;
+}
+
+.cc-modal-body strong {
+    color: #1c1e21;
+}
+
+.cc-modal-body h1,
+.cc-modal-body h2,
+.cc-modal-body h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 18px 0 8px;
+    color: #1c1e21;
+}
+
+.cc-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.cc-terms-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1c1e21;
+    cursor: pointer;
+}
+
+.cc-modal-checkout-btn {
+    width: auto;
+    padding: 13px 40px;
+    margin-top: 0;
+    border: none;
+    cursor: pointer;
+}
+
+.cc-modal-checkout-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .cc-modal-overlay {
+        padding: 0;
+    }
+
+    .cc-modal {
+        max-width: 100%;
+        max-height: 100vh;
+        height: 100%;
+        border-radius: 0;
+        padding: 20px;
+    }
+
+    .cc-modal-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cc-modal-checkout-btn {
+        width: 100%;
     }
 }
 

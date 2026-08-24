@@ -20,6 +20,7 @@ namespace Nop.Web.CustomCode.Infrastructure
             });
 
             services.AddScoped<ICustomCartModelFactory, CustomCartModelFactory>();
+            services.AddScoped<Nop.Web.CustomCode.Factories.ICustomCheckoutModelFactory, Nop.Web.CustomCode.Factories.CustomCheckoutModelFactory>();
         }
 
         public void Configure(IApplicationBuilder application)
