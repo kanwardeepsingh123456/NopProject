@@ -1014,6 +1014,7 @@
           )
             .then(function (html) {
 
+
               // The server returns the COMPLETE
               // CustomOrderSummary partial.
 

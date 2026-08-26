@@ -5,7 +5,6 @@ namespace Nop.Web.CustomCode.Models
     public partial record CustomOrderSummaryModel : BaseNopModel
     {
         public string PurchaseOrderNumber { get; set; }
-
         public string DiscountCouponCode { get; set; }
         public bool DiscountApplied { get; set; }
         public string DiscountMessage { get; set; }

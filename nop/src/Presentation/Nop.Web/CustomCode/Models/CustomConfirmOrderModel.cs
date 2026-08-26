@@ -6,6 +6,7 @@ namespace Nop.Web.CustomCode.Models
     /// <summary>
     /// Step 4 (Confirm Order) wrapper model.
     /// </summary>
+    
     public partial record CustomConfirmOrderModel : BaseNopModel
     {
         public CustomConfirmOrderModel()

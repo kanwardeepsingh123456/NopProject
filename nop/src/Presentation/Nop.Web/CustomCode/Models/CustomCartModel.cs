@@ -6,8 +6,9 @@ namespace Nop.Web.CustomCode.Models
     /// Page-level model for the custom Shopping Cart view.
     /// The branch/delivery metadata is sourced from the current store
     /// (IStoreContext) and a warehouse lookup (IShippingService /
-    /// IWarehouseService), NOT hard-coded.
+    /// IWarehouseService)
     /// </summary>
+    
     public partial record CustomCartModel : BaseNopModel
     {
         public CustomCartModel()

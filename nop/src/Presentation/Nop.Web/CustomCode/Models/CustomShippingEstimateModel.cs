@@ -8,6 +8,7 @@ namespace Nop.Web.CustomCode.Models
     /// Only HaveOrderDelivered goes through the real shipping-rate
     /// calculation. The other two are no-shipping-cost fulfillment paths.
     /// </summary>
+    
     public enum CustomFulfillmentMethod
     {
         HaveOrderDelivered = 0,

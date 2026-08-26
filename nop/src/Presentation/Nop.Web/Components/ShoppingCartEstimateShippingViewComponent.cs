@@ -32,18 +32,18 @@ public partial class ShoppingCartEstimateShippingViewComponent : NopViewComponen
         _shippingSettings = shippingSettings;
     }
 
-    public async Task<IViewComponentResult> InvokeAsync(bool? prepareAndDisplayOrderReviewData)
-    {
-        if (!_shippingSettings.EstimateShippingCartPageEnabled)
-            return Content(string.Empty);
+    //public async Task<IViewComponentResult> InvokeAsync(bool? prepareAndDisplayOrderReviewData)
+    //{
+    //    if (!_shippingSettings.EstimateShippingCartPageEnabled)
+    //        return Content(string.Empty);
 
-        var store = await _storeContext.GetCurrentStoreAsync();
-        var cart = await _shoppingCartService.GetShoppingCartAsync(await _workContext.GetCurrentCustomerAsync(), ShoppingCartType.ShoppingCart, store.Id);
+    //    var store = await _storeContext.GetCurrentStoreAsync();
+    //    var cart = await _shoppingCartService.GetShoppingCartAsync(await _workContext.GetCurrentCustomerAsync(), ShoppingCartType.ShoppingCart, store.Id);
 
-        var model = await _shoppingCartModelFactory.PrepareEstimateShippingModelAsync(cart);
-        if (!model.Enabled)
-            return Content(string.Empty);
+    //    var model = await _shoppingCartModelFactory.PrepareEstimateShippingModelAsync(cart);
+    //    if (!model.Enabled)
+    //        return Content(string.Empty);
 
-        return View(model);
-    }
+    //    return View(model);
+    //}
 }

@@ -1,0 +1,69 @@
+﻿@model CustomShippingEstimateModel
+@using Nop.Web.CustomCode.Models
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@*
+    Mirrors the classes the original, real
+    Views/Shared/Components/EstimateShipping/Default.cshtml already used
+    (cc-shipping-options / cc-shipping-option / cc-shipping-errors /
+    cc-shipping-no-options) so this renders with the site's existing
+    styling instead of unstyled invented classes.
+*@
+
+<div class="cc-shipping-options-wrap" id="es-options">
+
+    @if (Model.HasRateError)
+    {
+        <div class="cc-shipping-errors">
+            <div class="text-danger">@Model.RateErrorMessage</div>
+        </div>
+    }
+    else if (Model.ShippingOptions != null && Model.ShippingOptions.Any())
+    {
+        <div class="cc-shipping-options">
+            @for (var i = 0; i < Model.ShippingOptions.Count; i++)
+            {
+                var shippingOption = Model.ShippingOptions[i];
+                <label class="cc-shipping-option">
+                    <input type="radio"
+                           name="shippingoption"
+                           class="cc-shipping-option-radio es-option-radio"
+                           value="@shippingOption.CombinedValue"
+                           checked="@((shippingOption.Selected || i == 0) ? "checked" : null)" />
+
+                    <div class="cc-shipping-option-content">
+                        <div class="cc-shipping-option-main">
+                            <span class="cc-shipping-option-name">@shippingOption.Name</span>
+
+                            @if (!string.IsNullOrEmpty(shippingOption.EstimatedDelivery))
+                            {
+                                <span class="cc-shipping-option-delivery">@shippingOption.EstimatedDelivery</span>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(shippingOption.Description))
+                            {
+                                <span class="cc-shipping-option-description">@Html.Raw(shippingOption.Description)</span>
+                            }
+                        </div>
+
+                        <span class="cc-shipping-option-price">@shippingOption.RateFormatted</span>
+                    </div>
+                </label>
+            }
+        </div>
+    }
+    else if (Model.CountryId <= 0)
+    {
+        @* Normal, non-error empty state: address not entered yet. *@
+        <div class="cc-free-shipping-label">
+            @await localizationService.GetResourceAsync("EnterShippingAddress") 
+        </div>
+    }
+    else
+    {
+        <div class="cc-shipping-no-options">
+
+            @await localizationService.GetResourceAsync("NoShippingAvailable")
+        </div>
+    }
+
+</div>

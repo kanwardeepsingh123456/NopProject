@@ -13,6 +13,7 @@ window.CustomEstimateShipping = (function ($) {
 
     var bound = false;
 
+
     function bind() {
         if (bound) return;
         bound = true;

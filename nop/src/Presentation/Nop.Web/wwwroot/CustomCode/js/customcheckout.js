@@ -15,6 +15,7 @@
 
     } else {
 
+
       document.addEventListener(
         'DOMContentLoaded',
         fn
@@ -483,7 +484,7 @@
     // Choose Address/Cancel), and reuses the existing new-address modal
     // (same #cc-*-new-address-modal markup/CSS) for BOTH adding and
     // editing an address book entry. Add/Edit post to
-    // CustomCheckoutController.SaveAddress (existing IAddressService /
+    // CheckoutController.SaveAddress (existing IAddressService /
     // ICustomerService), which returns the customer's full, current
     // address list so the card, both dropdowns (#billing_address_id /
     // #shipping_address_id, kept hidden for the real OpcSaveBilling /
@@ -1301,7 +1302,7 @@
     // Re-fetches the ShippingMethod ViewComponent (the exact same
     // component / partial the cart page renders) using the address the
     // customer just saved in Step 1, via
-    // CustomCheckoutController.RefreshShippingMethod. This replaces the
+    // CheckoutController.RefreshShippingMethod. This replaces the
     // previous behavior of leaving whatever was server-rendered at the
     // very first GET /onepagecheckout untouched - which, for a customer
     // with no previously-saved default shipping address, was a
@@ -1837,7 +1838,7 @@
     // is core's own OpcConfirmOrder partial, not our styled Step 4. The
     // real logic that decided "confirm order" is reachable already ran
     // server-side; this just re-fetches OUR custom-styled version of the
-    // same real ConfirmOrderModel via CustomCheckoutController.ConfirmOrder.
+    // same real ConfirmOrderModel via CheckoutController.ConfirmOrderStep.
     // ============================================================
 
     function loadConfirmOrder() {
@@ -1930,7 +1931,7 @@
     // CONFIRM ORDER CONTAINER
     //
     // Wires the "Apply Coupon" button (reuses the SAME real coupon-code
-    // pipeline the cart page uses via CustomShoppingCartController.
+    // pipeline the cart page uses via ShoppingCartController.
     // ApplyCoupon) and, after a coupon is applied, simply reloads Step 4
     // so every total shown comes straight back out of
     // IOrderTotalCalculationService against the customer's now-updated

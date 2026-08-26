@@ -9,6 +9,7 @@ namespace Nop.Web.CustomCode.Models
     /// (produced by IShoppingCartModelFactory) - no price/stock/discount
     /// logic is recalculated here, only reshaped for display.
     /// </summary>
+    
     public partial record CustomCartItemModel : BaseNopModel
     {
         public int Id { get; set; }

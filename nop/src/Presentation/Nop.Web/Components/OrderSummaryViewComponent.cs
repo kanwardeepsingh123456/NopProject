@@ -26,20 +26,20 @@ public partial class OrderSummaryViewComponent : NopViewComponent
         _workContext = workContext;
     }
 
-    public async Task<IViewComponentResult> InvokeAsync(bool? prepareAndDisplayOrderReviewData, ShoppingCartModel overriddenModel)
-    {
-        //use already prepared (shared) model
-        if (overriddenModel != null)
-            return View(overriddenModel);
+    //public async Task<IViewComponentResult> InvokeAsync(bool? prepareAndDisplayOrderReviewData, ShoppingCartModel overriddenModel)
+    //{
+    //    //use already prepared (shared) model
+    //    if (overriddenModel != null)
+    //        return View(overriddenModel);
 
-        //if not passed, then create a new model
-        var store = await _storeContext.GetCurrentStoreAsync();
-        var cart = await _shoppingCartService.GetShoppingCartAsync(await _workContext.GetCurrentCustomerAsync(), ShoppingCartType.ShoppingCart, store.Id);
+    //    //if not passed, then create a new model
+    //    var store = await _storeContext.GetCurrentStoreAsync();
+    //    var cart = await _shoppingCartService.GetShoppingCartAsync(await _workContext.GetCurrentCustomerAsync(), ShoppingCartType.ShoppingCart, store.Id);
 
-        var model = new ShoppingCartModel();
-        model = await _shoppingCartModelFactory.PrepareShoppingCartModelAsync(model, cart,
-            isEditable: false,
-            prepareAndDisplayOrderReviewData: prepareAndDisplayOrderReviewData.GetValueOrDefault());
-        return View(model);
-    }
+    //    var model = new ShoppingCartModel();
+    //    model = await _shoppingCartModelFactory.PrepareShoppingCartModelAsync(model, cart,
+    //        isEditable: false,
+    //        prepareAndDisplayOrderReviewData: prepareAndDisplayOrderReviewData.GetValueOrDefault());
+    //    return View(model);
+    //}
 }

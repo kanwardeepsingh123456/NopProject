@@ -12,6 +12,7 @@ namespace Nop.Web.CustomCode.Models
             ShippingMethod = new CheckoutShippingMethodModel();
         }
 
+
         public CheckoutBillingAddressModel BillingAddress { get; set; }
 
         public CheckoutShippingAddressModel ShippingAddress { get; set; }

@@ -4,11 +4,7 @@ using Nop.Services.Topics;
 using Nop.Web.Factories;
 
 namespace Nop.Web.CustomCode.ViewComponents
-{
-    /// <summary>
-    /// Renders the Terms and Conditions
-    /// </summary>
-     
+{     
     public class TermsAndConditionsViewComponent : ViewComponent
     {
         #region Fields 
@@ -33,6 +29,7 @@ namespace Nop.Web.CustomCode.ViewComponents
         }
 
         #endregion
+
 
         #region Methods
 
