@@ -1,0 +1,139 @@
+@using Nop.Web.CustomCode.Models
+@using Nop.Web.Framework.Mvc.Routing
+@using Nop.Web.Framework.UI
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@model CustomCartModel
+
+@inject INopUrlHelper nopUrlHelper
+@inject INopHtmlHelper NopHtml
+
+@{
+    Layout = "~/Views/Shared/_ColumnsOne.cshtml";
+
+    NopHtml.AppendCssFileParts("~/CustomCode/css/customcart.css");
+
+    NopHtml.AppendScriptParts(
+        ResourceLocation.Footer,
+        "~/CustomCode/js/customcart.js");
+}
+
+@if (!Model.Items.Any())
+{ 
+    <h1 class="cc-heading">@await localizationService.GetResourceAsync("CustomCart.PageTitle")</h1>
+    <div class="cc-empty">@await localizationService.GetResourceAsync("CustomCart.Empty")</div>
+}
+else
+{
+    
+
+<div class="cc-cart-page">
+
+        <h1 class="cc-heading">@await localizationService.GetResourceAsync("CustomCart.PageTitle")</h1>
+
+
+        @if (!Model.Items.Any())
+        {
+            <div class="cc-empty">@await localizationService.GetResourceAsync("CustomCart.Empty")</div>
+        }
+        else
+        {
+            <table class="cc-cart-table" id="cc-cart-table">
+                <thead>
+                    <tr>
+                        <th class="cc-col-check">
+                            <input type="checkbox" id="cc-select-all" class="cc-checkbox cc-checkbox-accent" />
+                        </th>
+                        <th class="cc-col-sku">@await localizationService.GetResourceAsync("CustomCart.Column.Sku")</th>
+                        <th class="cc-col-image">@await localizationService.GetResourceAsync("CustomCart.Column.Image")</th>
+                        <th class="cc-col-product">@await localizationService.GetResourceAsync("CustomCart.Column.Products")</th>
+                        <th class="cc-col-price cc-align-right">@await localizationService.GetResourceAsync("CustomCart.Column.Price")</th>
+                        <th class="cc-col-qty cc-align-center">@await localizationService.GetResourceAsync("CustomCart.Column.Qty")</th>
+                        <th class="cc-col-total cc-align-right">@await localizationService.GetResourceAsync("CustomCart.Column.Total")</th>
+                        <th class="cc-col-remove">@await localizationService.GetResourceAsync("CustomCart.Column.Remove")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr data-item-id="@item.Id">
+                            <td class="cc-col-check">
+                                <input type="checkbox" class="cc-checkbox cc-checkbox-accent cc-row-check" checked="checked" />
+                            </td>
+                            <td class="cc-col-sku">@item.Sku</td>
+                            <td class="cc-col-image">
+                                @if (!string.IsNullOrEmpty(item.PictureUrl))
+                                {
+                                    <img src="@item.PictureUrl" alt="@item.PictureAlt" class="cc-product-image" />
+                                }
+                            </td>
+                            <td class="cc-col-product">
+                                <a class="cc-product-name" href="/@item.ProductSeName">@item.ProductName</a>
+                                <div class="cc-uom">@await localizationService.GetResourceAsync("CustomCart.Uom"): @item.UnitOfMeasure</div>                               
+                            </td>
+                            <td class="cc-col-price cc-align-right">@item.UnitPriceExclTax</td>
+                            <td class="cc-col-qty">
+                                <input type="number"
+                                       class="cc-qty-input"
+                                       value="@item.Quantity"
+                                       min="@item.MinOrderQuantity"
+                                       max="@item.MaxOrderQuantity"
+                                       data-item-id="@item.Id" />
+                            </td>
+                            <td class="cc-col-total cc-align-right cc-line-total">@item.SubTotalExclTax</td>
+                            <td class="cc-col-remove">
+                                <button type="button" class="cc-remove-btn" data-item-id="@item.Id" title="@await localizationService.GetResourceAsync("CustomCart.Remove")">✕</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="cc-toolbar">
+                <a href="@Model.DownloadPdfUrl" class="cc-toolbar-link" id="cc-download-pdf">
+                    <i class="cc-icon cc-icon-download"></i> @await localizationService.GetResourceAsync("CustomCart.DownloadPdf")
+                </a>
+                <a href="#" class="cc-toolbar-link" id="cc-remove-all">
+                    <i class="cc-icon cc-icon-x"></i> @await localizationService.GetResourceAsync("CustomCart.RemoveAllItems")
+                </a>
+                <a href="@Model.ContinueShoppingUrl" class="cc-toolbar-link">
+                    <i class="cc-icon cc-icon-back"></i> @await localizationService.GetResourceAsync("CustomCart.ContinueShopping")
+                </a>
+            </div>
+
+            @if (Model.ShippingEstimate != null && Model.OrderSummary != null)
+            {
+                <div class="cc-checkout-grid">
+                    @await Component.InvokeAsync("ShoppingCartEstimateShipping", new { displayMode = ShippingDisplayMode.Inline })
+					 
+					
+                    <div id="cc-order-summary-container">
+                        @await Component.InvokeAsync("OrderSummary", new { summaryModel = Model.OrderSummary })
+                    </div>
+                </div>
+                @await Component.InvokeAsync("TermsAndConditions")
+            }
+        }
+    </div>
+}
+<script>
+
+    window.ccCartRoutes = {
+
+        updateQuantity: '/cart/update-quantity',
+
+        removeItem: '/cart/remove-item',
+
+        saveForLater: '/cart/save-for-later',
+
+        removeAll: '/cart/remove-all',
+
+        estimateShipping: '/cart/estimate-shipping',
+
+        selectShippingMethod: '/cart/select-shipping-method',
+
+        orderSummary: '/cart/order-summary',
+
+        applyCoupon: '/cart/apply-coupon'
+
+    };
+</script>

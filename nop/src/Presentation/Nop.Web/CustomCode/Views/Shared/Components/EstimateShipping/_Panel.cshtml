@@ -1,0 +1,21 @@
+﻿@model CustomShippingEstimateModel
+@using Nop.Web.CustomCode.Models
+@inject Nop.Services.Localization.ILocalizationService localizationService
+
+<div class="cc-panel" id="cc-estimate-shipping-panel">
+    <h2 class="cc-panel-title">
+        @await localizationService.GetResourceAsync("ShoppingCart.EstimateShipping.Button")
+    </h2>
+
+    <div class="cc-estimate-shipping" id="es-panel"
+         data-estimate-url="@Url.RouteUrl("CustomCode.ShoppingCart.EstimateShipping")"
+         data-select-url="@Url.RouteUrl("CustomCode.ShoppingCart.SelectShippingOption")">
+        @await Html.PartialAsync(
+   "~/CustomCode/Views/Shared/Components/EstimateShipping/_AddressForm.cshtml",
+   Model)
+
+        @await Html.PartialAsync(
+            "~/CustomCode/Views/Shared/Components/EstimateShipping/_ShippingOptionsList.cshtml",
+            Model)
+    </div>
+</div>

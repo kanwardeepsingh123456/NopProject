@@ -1,16 +1,10 @@
-using Microsoft.AspNetCore.Routing;
-using Nop.Web.Framework.Mvc.Routing;
+﻿using Nop.Web.Framework.Mvc.Routing;
 
 namespace Nop.Web.CustomCode.Infrastructure
 {
     /// <summary>
     /// nopCommerce discovers all IRouteProvider implementations in the
-    /// assembly and registers their endpoints ordered by Priority
-    /// (higher first, first match wins). The core cart route
-    /// ("Nop.Web.ShoppingCart" -> ShoppingCartController.Cart) is
-    /// registered at the default/low priority, so this route - registered
-    /// at a higher priority for the SAME "/cart" path - wins the match
-    /// without a single line of the core RouteProvider being edited.
+    /// assembly and registers their endpoints ordered by Priority    
     /// </summary>
     public class RouteProvider : IRouteProvider
     {
@@ -57,6 +51,11 @@ namespace Nop.Web.CustomCode.Infrastructure
                 defaults: new { controller = "CustomShoppingCart", action = "SelectShippingMethod" });
 
             endpointRouteBuilder.MapControllerRoute(
+                name: "CustomCode.ShoppingCart.SelectShippingOption",
+                pattern: "cart/select-shipping-option",
+                defaults: new { controller = "CustomShoppingCart", action = "SelectShippingOption" });
+
+            endpointRouteBuilder.MapControllerRoute(
                 name: "CustomCode.ShoppingCart.OrderSummary",
                 pattern: "cart/order-summary",
                 defaults: new { controller = "CustomShoppingCart", action = "OrderSummary" });
@@ -65,6 +64,26 @@ namespace Nop.Web.CustomCode.Infrastructure
                 name: "CustomCode.ShoppingCart.ApplyCoupon",
                 pattern: "cart/apply-coupon",
                 defaults: new { controller = "CustomShoppingCart", action = "ApplyCoupon" });
+
+            endpointRouteBuilder.MapControllerRoute(
+                name: "CustomCode.Checkout.Index",
+                pattern: "checkout",
+                defaults: new { controller = "CustomCheckout", action = "Index" });
+
+            endpointRouteBuilder.MapControllerRoute(
+                name: "CustomCode.Checkout.OnePage",
+                pattern: "onepagecheckout",
+                defaults: new { controller = "CustomCheckout", action = "Index" });
+
+            endpointRouteBuilder.MapControllerRoute(
+                name: "CustomCode.Checkout.EstimateShipping",
+                pattern: "checkout/estimate-shipping",
+                defaults: new { controller = "CustomCheckout", action = "EstimateShipping" });
+
+            endpointRouteBuilder.MapControllerRoute(
+                name: "CustomCode.Checkout.SaveAddress",
+                pattern: "CustomCheckout/SaveAddress",
+                defaults: new { controller = "CustomCheckout", action = "SaveAddress" });
         }
 
         // Core storefront routes typically register at priority 0.

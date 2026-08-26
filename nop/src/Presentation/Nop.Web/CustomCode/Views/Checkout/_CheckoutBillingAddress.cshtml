@@ -1,0 +1,691 @@
+@using Nop.Core.Http
+@using Nop.Web.Framework.UI
+@using Nop.Web.Models.Checkout
+@using Nop.Web.Framework.Mvc.Routing
+
+@model CheckoutBillingAddressModel
+
+@inject INopUrlHelper nopUrlHelper
+@inject INopHtmlHelper NopHtml
+@inject Nop.Services.Localization.ILocalizationService localizationService
+
+<div class="cc-address-step" id="cc-billing-address-step">
+
+    @{
+        var hasExistingBillingAddresses =
+            Model.ExistingAddresses != null &&
+            Model.ExistingAddresses.Any();
+
+        var billingAddressesJson = System.Text.Json.JsonSerializer.Serialize(
+            (Model.ExistingAddresses ?? new List<Nop.Web.Models.Common.AddressModel>()).Select(a => new
+            {
+                id = a.Id,
+                firstName = a.FirstName,
+                lastName = a.LastName,
+                email = a.Email,
+                company = a.Company,
+                address1 = a.Address1,
+                address2 = a.Address2,
+                city = a.City,
+                zip = a.ZipPostalCode,
+                countryId = a.CountryId ?? 0,
+                stateProvinceId = a.StateProvinceId ?? 0,
+                phone = a.PhoneNumber,
+                fax = a.FaxNumber
+            }));
+    }
+
+    @* Existing billing addresses - real select kept (hidden) so the
+       existing OpcSaveBilling form post is unchanged; the card + inline
+       below drive its value. *@
+    @if (hasExistingBillingAddresses)
+    {
+        <script type="application/json" id="cc-billing-addresses-data">@Html.Raw(billingAddressesJson)</script>
+
+        <select name="billing_address_id"
+                id="billing_address_id"
+                class="cc-address-select"
+                style="display:none;">
+
+            @foreach (var address in Model.ExistingAddresses)
+            {
+                <option value="@address.Id">
+                    @address.FirstName @address.LastName - @address.Address1, @address.City @address.ZipPostalCode
+                </option>
+            }
+        </select>
+
+        <div class="cc-existing-address">
+            <label class="cc-field-label">
+                @await localizationService.GetResourceAsync("Checkout.SelectBillingAddress")
+            </label>
+
+            <div class="cc-address-card" id="cc-billing-address-card" data-address-prefix="billing">
+                <!-- populated by customcheckout.js from #cc-billing-addresses-data -->
+            </div>
+        </div>
+
+        @* Select-address inline *@
+        <div class="cc-modal-overlay"
+             id="cc-billing-select-address-modal"
+             aria-hidden="true"
+             style="display:none;">
+
+            <div class="cc-modal" role="dialog" aria-modal="true" tabindex="-1">
+                <div class="cc-modal-header">
+                    <h2 class="cc-modal-title">
+                        @await localizationService.GetResourceAsync("Checkout.SelectBillingAddress")
+                    </h2>
+                    <a href="#" class="cc-modal-close" data-modal-close="1" aria-label="Close">&times;</a>
+                </div>
+
+                <div class="cc-modal-body" tabindex="0">
+                    <div class="cc-address-radio-list" id="cc-billing-address-radio-list"></div>
+
+                    <button type="button" class="cc-add-new-address-btn" data-add-new-address="billing">
+                        @await localizationService.GetResourceAsync("Checkout.AddNewAddress")
+                    </button>
+                </div>
+
+                <div class="cc-modal-footer">
+                    <button type="button" class="cc-continue-btn" data-choose-address="billing">
+                        @await localizationService.GetResourceAsync("Checkout.ChooseAddress")  
+                    </button>
+                    <a href="#" class="cc-modal-close" data-modal-close="1">
+                        @await localizationService.GetResourceAsync("Common.Cancel")
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* New/Edit billing address popup (reused for both Add New Address and
+       Edit Address; toggled via JS + #cc-billing-address-edit-id) *@
+    @if (hasExistingBillingAddresses)
+    {
+        <div class="cc-modal-overlay"
+             id="cc-billing-new-address-modal"
+             data-address-prefix="billing"
+             aria-hidden="true"
+             style="display:none;">
+
+            <div class="cc-modal"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="cc-billing-new-address-modal-title"
+                 tabindex="-1">
+
+                <div class="cc-modal-header">
+                    <h2 id="cc-billing-new-address-modal-title"
+                        class="cc-modal-title">
+                        @await localizationService.GetResourceAsync("Checkout.Address.NewAddress")
+                    </h2>
+
+                    <a href="#"
+                       class="cc-modal-close"
+                       data-modal-close="1"
+                       aria-label="Close">
+                        &times;
+                    </a>
+                </div>
+
+                <div class="cc-modal-body" tabindex="0">
+
+                    <div class="cc-modal-error" id="cc-billing-new-address-error" style="display:none;"></div>
+
+                    <input type="hidden" id="cc-billing-address-edit-id" value="0" />
+
+                    <div class="cc-new-address"
+                         id="cc-billing-new-address">
+
+                        @* Company *@
+                        @if (Model.BillingNewAddress.CompanyEnabled)
+                        {
+                            <div class="cc-form-row">
+                                <div class="cc-form-field">
+                                    <label class="cc-field-label"
+                                           asp-for="BillingNewAddress.Company">
+                                        @await localizationService.GetResourceAsync("Address.Fields.Company")
+                                    </label>
+
+                                    <input asp-for="BillingNewAddress.Company"
+                                           class="cc-text-input" />
+
+                                    @if (Model.BillingNewAddress.CompanyRequired)
+                                    {
+                                        <nop-required />
+                                    }
+
+                                    <span asp-validation-for="BillingNewAddress.Company"></span>
+                                </div>
+                            </div>
+                        }
+
+                        @* First Name / Last Name *@
+                        <div class="cc-form-row cc-form-row-split">
+
+                            <div class="cc-form-field">
+                                <label class="cc-field-label"
+                                       asp-for="BillingNewAddress.FirstName">
+                                    @await localizationService.GetResourceAsync("Address.Fields.FirstName")
+                                </label>
+
+                                <input asp-for="BillingNewAddress.FirstName"
+                                       class="cc-text-input" />
+
+                                <nop-required />
+
+                                <span asp-validation-for="BillingNewAddress.FirstName"></span>
+                            </div>
+
+                            <div class="cc-form-field">
+                                <label class="cc-field-label"
+                                       asp-for="BillingNewAddress.LastName">
+                                    @await localizationService.GetResourceAsync("Address.Fields.LastName")
+                                </label>
+
+                                <input asp-for="BillingNewAddress.LastName"
+                                       class="cc-text-input" />
+
+                                <nop-required />
+
+                                <span asp-validation-for="BillingNewAddress.LastName"></span>
+                            </div>
+
+                        </div>
+
+                        @* Email *@
+                        <div class="cc-form-row">
+                            <div class="cc-form-field">
+
+                                <label class="cc-field-label"
+                                       asp-for="BillingNewAddress.Email">
+                                    @await localizationService.GetResourceAsync("Address.Fields.Email")
+                                </label>
+
+                                <input asp-for="BillingNewAddress.Email"
+                                       class="cc-text-input" />
+
+                                <nop-required />
+
+                                <span asp-validation-for="BillingNewAddress.Email"></span>
+                            </div>
+                        </div>
+
+                        @* Country / State *@
+                        <div class="cc-form-row cc-form-row-split">
+
+                            <div class="cc-form-field">
+                                <label class="cc-field-label"
+                                       asp-for="BillingNewAddress.CountryId">
+                                    @await localizationService.GetResourceAsync("Address.Fields.Country")
+                                </label>
+
+                                <select asp-for="BillingNewAddress.CountryId"
+                                        asp-items="Model.BillingNewAddress.AvailableCountries"
+                                        class="cc-select"
+                                        data-trigger="country-select"
+                                        data-url="@Url.RouteUrl(NopRouteNames.Ajax.GET_STATES_BY_COUNTRY_ID)"
+                                        data-stateprovince="#@Html.IdFor(m => m.BillingNewAddress.StateProvinceId)">
+                                </select>
+
+                                <nop-required />
+
+                                <span asp-validation-for="BillingNewAddress.CountryId"></span>
+                            </div>
+
+                            <div class="cc-form-field">
+                                <label class="cc-field-label"
+                                       asp-for="BillingNewAddress.StateProvinceId">
+                                    @await localizationService.GetResourceAsync("Address.Fields.StateProvince")
+                                </label>
+
+                                <select asp-for="BillingNewAddress.StateProvinceId"
+                                        asp-items="Model.BillingNewAddress.AvailableStates"
+                                        class="cc-select">
+                                </select>
+
+                                <span asp-validation-for="BillingNewAddress.StateProvinceId"></span>
+                            </div>
+
+                        </div>
+
+                        @* City *@
+                        @if (Model.BillingNewAddress.CityEnabled)
+                        {
+                            <div class="cc-form-row">
+                                <div class="cc-form-field">
+
+                                    <label class="cc-field-label"
+                                           asp-for="BillingNewAddress.City">
+                                        @await localizationService.GetResourceAsync("Address.Fields.City")
+                                    </label>
+
+                                    <input asp-for="BillingNewAddress.City"
+                                           class="cc-text-input" />
+
+                                    @if (Model.BillingNewAddress.CityRequired)
+                                    {
+                                        <nop-required />
+                                    }
+
+                                    <span asp-validation-for="BillingNewAddress.City"></span>
+                                </div>
+                            </div>
+                        }
+
+                        @* Address 1 *@
+                        @if (Model.BillingNewAddress.StreetAddressEnabled)
+                        {
+                            <div class="cc-form-row">
+                                <div class="cc-form-field">
+
+                                    <label class="cc-field-label"
+                                           asp-for="BillingNewAddress.Address1">
+                                        @await localizationService.GetResourceAsync("Address.Fields.Address1")
+                                    </label>
+
+                                    <input asp-for="BillingNewAddress.Address1"
+                                           class="cc-text-input" />
+
+                                    @if (Model.BillingNewAddress.StreetAddressRequired)
+                                    {
+                                        <nop-required />
+                                    }
+
+                                    <span asp-validation-for="BillingNewAddress.Address1"></span>
+                                </div>
+                            </div>
+                        }
+
+                        @* Address 2 *@
+                        @if (Model.BillingNewAddress.StreetAddress2Enabled)
+                        {
+                            <div class="cc-form-row">
+                                <div class="cc-form-field">
+
+                                    <label class="cc-field-label"
+                                           asp-for="BillingNewAddress.Address2">
+                                        @await localizationService.GetResourceAsync("Address.Fields.Address2")
+                                    </label>
+
+                                    <input asp-for="BillingNewAddress.Address2"
+                                           class="cc-text-input" />
+
+                                    @if (Model.BillingNewAddress.StreetAddress2Required)
+                                    {
+                                        <nop-required />
+                                    }
+
+                                    <span asp-validation-for="BillingNewAddress.Address2"></span>
+                                </div>
+                            </div>
+                        }
+
+                        @* Zip / Postal Code *@
+                        @if (Model.BillingNewAddress.ZipPostalCodeEnabled)
+                        {
+                            <div class="cc-form-row">
+                                <div class="cc-form-field">
+
+                                    <label class="cc-field-label"
+                                           asp-for="BillingNewAddress.ZipPostalCode">
+                                        @await localizationService.GetResourceAsync("Address.Fields.ZipPostalCode")
+                                    </label>
+
+                                    <input asp-for="BillingNewAddress.ZipPostalCode"
+                                           class="cc-text-input" />
+
+                                    @if (Model.BillingNewAddress.ZipPostalCodeRequired)
+                                    {
+                                        <nop-required />
+                                    }
+
+                                    <span asp-validation-for="BillingNewAddress.ZipPostalCode"></span>
+                                </div>
+                            </div>
+                        }
+
+                        @* Phone *@
+                        @if (Model.BillingNewAddress.PhoneEnabled)
+                        {
+                            <div class="cc-form-row">
+                                <div class="cc-form-field">
+
+                                    <label class="cc-field-label"
+                                           asp-for="BillingNewAddress.PhoneNumber">
+                                        @await localizationService.GetResourceAsync("Address.Fields.PhoneNumber")
+                                    </label>
+
+                                    <input asp-for="BillingNewAddress.PhoneNumber"
+                                           class="cc-text-input" />
+
+                                    @if (Model.BillingNewAddress.PhoneRequired)
+                                    {
+                                        <nop-required />
+                                    }
+
+                                    <span asp-validation-for="BillingNewAddress.PhoneNumber"></span>
+                                </div>
+                            </div>
+                        }
+
+                        @* Fax *@
+                        @if (Model.BillingNewAddress.FaxEnabled)
+                        {
+                            <div class="cc-form-row">
+                                <div class="cc-form-field">
+
+                                    <label class="cc-field-label"
+                                           asp-for="BillingNewAddress.FaxNumber">
+                                        @await localizationService.GetResourceAsync("Address.Fields.FaxNumber")
+                                    </label>
+
+                                    <input asp-for="BillingNewAddress.FaxNumber"
+                                           class="cc-text-input" />
+
+                                    @if (Model.BillingNewAddress.FaxRequired)
+                                    {
+                                        <nop-required />
+                                    }
+
+                                    <span asp-validation-for="BillingNewAddress.FaxNumber"></span>
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+
+                @* Modal footer *@
+                <div class="cc-modal-footer">
+
+                    <button type="button"
+                            class="cc-continue-btn"
+                            id="cc-billing-new-address-save"
+                            data-modal-save="1"
+                            data-address-select="#billing_address_id"
+                            data-address-prefix="billing">
+                        @await localizationService.GetResourceAsync("Common.Save")
+                    </button>
+
+                    <a href="#"
+                       class="cc-modal-close"
+                       data-modal-close="1">
+                        @await localizationService.GetResourceAsync("Common.Cancel")
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+    }
+    else
+    {
+        @* No existing addresses - show the new address form directly *@
+        <div class="cc-new-address"
+             id="cc-billing-new-address">
+
+            @if (Model.BillingNewAddress.CompanyEnabled)
+            {
+                <div class="cc-form-row">
+                    <div class="cc-form-field">
+
+                        <label class="cc-field-label"
+                               asp-for="BillingNewAddress.Company">
+                            @await localizationService.GetResourceAsync("Address.Fields.Company")
+                        </label>
+
+                        <input asp-for="BillingNewAddress.Company"
+                               class="cc-text-input" />
+
+                        @if (Model.BillingNewAddress.CompanyRequired)
+                        {
+                            <nop-required />
+                        }
+
+                        <span asp-validation-for="BillingNewAddress.Company"></span>
+                    </div>
+                </div>
+            }
+
+            <div class="cc-form-row cc-form-row-split">
+
+                <div class="cc-form-field">
+                    <label class="cc-field-label"
+                           asp-for="BillingNewAddress.FirstName">
+                        @await localizationService.GetResourceAsync("Address.Fields.FirstName")
+                    </label>
+
+                    <input asp-for="BillingNewAddress.FirstName"
+                           class="cc-text-input" />
+
+                    <nop-required />
+
+                    <span asp-validation-for="BillingNewAddress.FirstName"></span>
+                </div>
+
+                <div class="cc-form-field">
+                    <label class="cc-field-label"
+                           asp-for="BillingNewAddress.LastName">
+                        @await localizationService.GetResourceAsync("Address.Fields.LastName")
+                    </label>
+
+                    <input asp-for="BillingNewAddress.LastName"
+                           class="cc-text-input" />
+
+                    <nop-required />
+
+                    <span asp-validation-for="BillingNewAddress.LastName"></span>
+                </div>
+
+            </div>
+
+            <div class="cc-form-row">
+                <div class="cc-form-field">
+
+                    <label class="cc-field-label"
+                           asp-for="BillingNewAddress.Email">
+                        @await localizationService.GetResourceAsync("Address.Fields.Email")
+                    </label>
+
+                    <input asp-for="BillingNewAddress.Email"
+                           class="cc-text-input" />
+
+                    <nop-required />
+
+                    <span asp-validation-for="BillingNewAddress.Email"></span>
+                </div>
+            </div>
+
+            <div class="cc-form-row cc-form-row-split">
+
+                <div class="cc-form-field">
+
+                    <label class="cc-field-label"
+                           asp-for="BillingNewAddress.CountryId">
+                        @await localizationService.GetResourceAsync("Address.Fields.Country")
+                    </label>
+
+                    <select asp-for="BillingNewAddress.CountryId"
+                            asp-items="Model.BillingNewAddress.AvailableCountries"
+                            class="cc-select"
+                            data-trigger="country-select"
+                            data-url="@Url.RouteUrl(NopRouteNames.Ajax.GET_STATES_BY_COUNTRY_ID)"
+                            data-stateprovince="#@Html.IdFor(m => m.BillingNewAddress.StateProvinceId)">
+                    </select>
+
+                    <nop-required />
+
+                    <span asp-validation-for="BillingNewAddress.CountryId"></span>
+                </div>
+
+                <div class="cc-form-field">
+
+                    <label class="cc-field-label"
+                           asp-for="BillingNewAddress.StateProvinceId">
+                        @await localizationService.GetResourceAsync("Address.Fields.StateProvince")
+                    </label>
+
+                    <select asp-for="BillingNewAddress.StateProvinceId"
+                            asp-items="Model.BillingNewAddress.AvailableStates"
+                            class="cc-select">
+                    </select>
+
+                    <span asp-validation-for="BillingNewAddress.StateProvinceId"></span>
+                </div>
+
+            </div>
+
+            @if (Model.BillingNewAddress.CityEnabled)
+            {
+                <div class="cc-form-row">
+                    <div class="cc-form-field">
+
+                        <label class="cc-field-label"
+                               asp-for="BillingNewAddress.City">
+                            @await localizationService.GetResourceAsync("Address.Fields.City")
+                        </label>
+
+                        <input asp-for="BillingNewAddress.City"
+                               class="cc-text-input" />
+
+                        @if (Model.BillingNewAddress.CityRequired)
+                        {
+                            <nop-required />
+                        }
+
+                        <span asp-validation-for="BillingNewAddress.City"></span>
+                    </div>
+                </div>
+            }
+
+            @if (Model.BillingNewAddress.StreetAddressEnabled)
+            {
+                <div class="cc-form-row">
+                    <div class="cc-form-field">
+
+                        <label class="cc-field-label"
+                               asp-for="BillingNewAddress.Address1">
+                            @await localizationService.GetResourceAsync("Address.Fields.Address1")
+                        </label>
+
+                        <input asp-for="BillingNewAddress.Address1"
+                               class="cc-text-input" />
+
+                        @if (Model.BillingNewAddress.StreetAddressRequired)
+                        {
+                            <nop-required />
+                        }
+
+                        <span asp-validation-for="BillingNewAddress.Address1"></span>
+                    </div>
+                </div>
+            }
+
+            @if (Model.BillingNewAddress.StreetAddress2Enabled)
+            {
+                <div class="cc-form-row">
+                    <div class="cc-form-field">
+
+                        <label class="cc-field-label"
+                               asp-for="BillingNewAddress.Address2">
+                            @await localizationService.GetResourceAsync("Address.Fields.Address2")
+                        </label>
+
+                        <input asp-for="BillingNewAddress.Address2"
+                               class="cc-text-input" />
+
+                        @if (Model.BillingNewAddress.StreetAddress2Required)
+                        {
+                            <nop-required />
+                        }
+
+                        <span asp-validation-for="BillingNewAddress.Address2"></span>
+                    </div>
+                </div>
+            }
+
+            @if (Model.BillingNewAddress.ZipPostalCodeEnabled)
+            {
+                <div class="cc-form-row">
+                    <div class="cc-form-field">
+
+                        <label class="cc-field-label"
+                               asp-for="BillingNewAddress.ZipPostalCode">
+                            @await localizationService.GetResourceAsync("Address.Fields.ZipPostalCode")
+                        </label>
+
+                        <input asp-for="BillingNewAddress.ZipPostalCode"
+                               class="cc-text-input" />
+
+                        @if (Model.BillingNewAddress.ZipPostalCodeRequired)
+                        {
+                            <nop-required />
+                        }
+
+                        <span asp-validation-for="BillingNewAddress.ZipPostalCode"></span>
+                    </div>
+                </div>
+            }
+
+            @if (Model.BillingNewAddress.PhoneEnabled)
+            {
+                <div class="cc-form-row">
+                    <div class="cc-form-field">
+
+                        <label class="cc-field-label"
+                               asp-for="BillingNewAddress.PhoneNumber">
+                            @await localizationService.GetResourceAsync("Address.Fields.PhoneNumber")
+                        </label>
+
+                        <input asp-for="BillingNewAddress.PhoneNumber"
+                               class="cc-text-input" />
+
+                        @if (Model.BillingNewAddress.PhoneRequired)
+                        {
+                            <nop-required />
+                        }
+
+                        <span asp-validation-for="BillingNewAddress.PhoneNumber"></span>
+                    </div>
+                </div>
+            }
+
+            @if (Model.BillingNewAddress.FaxEnabled)
+            {
+                <div class="cc-form-row">
+                    <div class="cc-form-field">
+
+                        <label class="cc-field-label"
+                               asp-for="BillingNewAddress.FaxNumber">
+                            @await localizationService.GetResourceAsync("Address.Fields.FaxNumber")
+                        </label>
+
+                        <input asp-for="BillingNewAddress.FaxNumber"
+                               class="cc-text-input" />
+
+                        @if (Model.BillingNewAddress.FaxRequired)
+                        {
+                            <nop-required />
+                        }
+
+                        <span asp-validation-for="BillingNewAddress.FaxNumber"></span>
+                    </div>
+                </div>
+            }
+
+        </div>
+    }
+     
+    @if (Model.ShipToSameAddressAllowed)
+    {
+        <label class="cc-checkbox-row">
+            <input asp-for="ShipToSameAddress"
+                   class="cc-checkbox-accent" />
+
+            @await localizationService.GetResourceAsync("Checkout.ShipToSameAddress")
+        </label>
+    }
+
+</div>

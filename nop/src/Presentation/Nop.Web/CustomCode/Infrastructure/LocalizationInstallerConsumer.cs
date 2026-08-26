@@ -5,27 +5,33 @@ namespace Nop.Web.CustomCode.Infrastructure
 {
     public class LocalizationInstallerHostedService : IHostedService
     {
+        #region Fields
+
         private readonly IServiceProvider _serviceProvider;
         private readonly ILocalizationService _localizationService;
+        #endregion
+
+        #region Ctor
         public LocalizationInstallerHostedService(
-            IServiceProvider serviceProvider,
-            ILocalizationService localizationService)
+           IServiceProvider serviceProvider,
+           ILocalizationService localizationService)
         {
             _serviceProvider = serviceProvider;
             _localizationService = localizationService;
         }
 
+        #endregion
+
+        #region Methods
         public async Task StartAsync(CancellationToken cancellationToken)
         {
             await Task.Delay(5000, cancellationToken);
 
             using var scope = _serviceProvider.CreateScope();
 
-            var localizationService =
-                scope.ServiceProvider.GetRequiredService<ILocalizationService>();
+            var localizationService = scope.ServiceProvider.GetRequiredService<ILocalizationService>();
 
-            var languageService =
-                scope.ServiceProvider.GetRequiredService<ILanguageService>();
+            var languageService = scope.ServiceProvider.GetRequiredService<ILanguageService>();
 
             var languages = await languageService.GetAllLanguagesAsync();
 
@@ -62,6 +68,13 @@ namespace Nop.Web.CustomCode.Infrastructure
                 ["CustomCart.ShippingMethod.OwnTransport.Description"] = "Provide your own delivery transport to collect from our warehouse",
                 ["CustomCart.ShippingMethod.ClickCollect.Title"] = "Click and Collect (No Fees)",
                 ["CustomCart.ShippingMethod.ClickCollect.Description"] = "Order online and pick up at our warehouse",
+				["CustomCart.Pdf.NotYetPlaced"] = "Not Yet Placed",
+                ["CustomCart.Shipping.EstimatedDelivery"] = "Estimated delivery",
+                ["CustomCart.Shipping.NoOptions"] = "No shipping methods are available.",
+                ["Shipping.EstimateShippingPopUp.Name"] = "Name",
+                ["Shipping.EstimateShippingPopUp.EstimatedDelivery"] = "Estimated Delivery",
+                ["Shipping.EstimateShippingPopUp.Price"] = "Price",
+                																			
                 ["CustomCart.Shipping.RateError"] = "Error while getting shipping rates, please check provided state, city and zip postal code combination is correct!",
                 ["CustomCart.Shipping.FreeShippingPrefix"] = "Spend another",
                 ["CustomCart.Shipping.FreeShippingSuffix"] = "to qualify for free shipping",
@@ -72,6 +85,8 @@ namespace Nop.Web.CustomCode.Infrastructure
                 ["CustomCart.OrderSummary.DiscountCode"] = "Discount Code",
                 ["CustomCart.OrderSummary.DiscountCodePlaceholder"] = "Enter your coupon code",
                 ["CustomCart.OrderSummary.ApplyCoupon"] = "Apply coupon",
+                ["CustomCart.OrderSummary.Discount"] = "Discount",
+                ["CustomCart.OrderSummary.RemoveCoupon"] = "Remove",
                 ["CustomCart.OrderSummary.SubTotal"] = "Sub-Total",
                 ["CustomCart.OrderSummary.ShippingFee"] = "Shipping fee",
                 ["CustomCart.OrderSummary.TotalShipping"] = "Total Shipping",
@@ -80,7 +95,35 @@ namespace Nop.Web.CustomCode.Infrastructure
                 ["CustomCart.OrderSummary.Checkout"] = "Checkout",
                 ["CustomCart.Summary.CalculatedAtCheckout"] = "calculated in checkout",
                 ["CustomCart.Discount.Applied"] = "Coupon applied.",
-                ["CustomCart.Discount.Empty"] = "Please enter a coupon code."
+                ["CustomCart.Discount.Empty"] = "Please enter a coupon code.",
+                ["CustomCart.Discount.NotApplicable"] = "This coupon code is invalid or does not apply to your cart.",
+
+                ["CustomCart.Terms.Title"] = "Terms & Conditions",
+                ["CustomCart.Terms.Close"] = "Close",
+                ["CustomCart.Terms.AgreeLabel"] = "I agree to the Terms & Conditions",
+                ["CustomCart.Terms.Unavailable"] = "Terms & Conditions content is not currently available.",
+
+                ["CustomCheckout.PageTitle"] = "Checkout",
+                ["CustomCheckout.Step.ContactDetails"] = "Contact Details",
+                ["CustomCheckout.Step.ShippingMethod"] = "Shipping method",
+                ["CustomCheckout.Step.PaymentMethod"] = "Payment method",
+                ["CustomCheckout.Step.ConfirmOrder"] = "Confirm order",
+                ["CustomCheckout.ContactDetails.Help"] = "Your contact details will be used for delivery labels and contacting you with order questions.",
+                ["CustomCheckout.BillingAddress"] = "Billing Address",
+                ["CustomCheckout.ShippingAddress"] = "Shipping address",
+                ["CustomCheckout.Continue"] = "Continue",
+                ["checkout.address.newaddress"] = "New Address",
+                ["CustomCheckout.Back"] = "Back",
+                ["CustomCheckout.PlaceOrder"] = "Place Order",
+                ["CustomCheckout.ContactDetails"] = "Contact Details",
+                ["CustomCheckout.SameAsBilling"] = "Same as billing address",
+                ["CustomCheckout.SpecialInstructions"] = "Enter special instructions or requests",
+                ["CustomCheckout.SpecialInstructions.Placeholder"] = "Maximum 350 characters",
+                ["CustomCheckout.TermsRequired"] = "Please accept the terms of service before placing your order.",
+                ["CustomCheckout.Payment"] = "Payment",
+                ["CustomCheckout.OwnTransport.Description"] = "Provide your own delivery transport to collect from our primary warehouse.",
+                ["CustomCheckout.PickupAddress"] = "Pickup address",
+                ["CustomCart.ShippingMethod.OwnTransport.Title.Short"] = "Use Own Transport"
             };
 
             foreach (var language in languages)
@@ -101,10 +144,10 @@ namespace Nop.Web.CustomCode.Infrastructure
             }
         }
 
-
         public Task StopAsync(CancellationToken cancellationToken)
         {
             return Task.CompletedTask;
         }
+        #endregion
     }
 }

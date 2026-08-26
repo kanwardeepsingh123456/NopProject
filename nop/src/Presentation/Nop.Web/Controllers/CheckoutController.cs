@@ -891,244 +891,244 @@ public partial class CheckoutController : BasePublicController
         return View(model);
     }
 
-    public virtual async Task<IActionResult> ShippingMethod()
-    {
-        //validation
-        if (_orderSettings.CheckoutDisabled)
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //public virtual async Task<IActionResult> ShippingMethod()
+    //{
+    //    //validation
+    //    if (_orderSettings.CheckoutDisabled)
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        var customer = await _workContext.GetCurrentCustomerAsync();
-        var store = await _storeContext.GetCurrentStoreAsync();
-        var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
+    //    var customer = await _workContext.GetCurrentCustomerAsync();
+    //    var store = await _storeContext.GetCurrentStoreAsync();
+    //    var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
 
-        if (!cart.Any())
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //    if (!cart.Any())
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        if (_orderSettings.OnePageCheckoutEnabled)
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_ONE_PAGE);
+    //    if (_orderSettings.OnePageCheckoutEnabled)
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_ONE_PAGE);
 
-        if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
-            return Challenge();
+    //    if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
+    //        return Challenge();
 
-        if (!await _shoppingCartService.ShoppingCartRequiresShippingAsync(cart))
-        {
-            await _genericAttributeService.SaveAttributeAsync<ShippingOption>(customer, NopCustomerDefaults.SelectedShippingOptionAttribute, null, store.Id);
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
-        }
+    //    if (!await _shoppingCartService.ShoppingCartRequiresShippingAsync(cart))
+    //    {
+    //        await _genericAttributeService.SaveAttributeAsync<ShippingOption>(customer, NopCustomerDefaults.SelectedShippingOptionAttribute, null, store.Id);
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
+    //    }
 
-        //check if pickup point is selected on the shipping address step
-        if (!_orderSettings.DisplayPickupInStoreOnShippingMethodPage)
-        {
-            var selectedPickUpPoint = await _genericAttributeService
-                .GetAttributeAsync<PickupPoint>(customer, NopCustomerDefaults.SelectedPickupPointAttribute, store.Id);
-            if (selectedPickUpPoint != null)
-                return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
-        }
+    //    //check if pickup point is selected on the shipping address step
+    //    if (!_orderSettings.DisplayPickupInStoreOnShippingMethodPage)
+    //    {
+    //        var selectedPickUpPoint = await _genericAttributeService
+    //            .GetAttributeAsync<PickupPoint>(customer, NopCustomerDefaults.SelectedPickupPointAttribute, store.Id);
+    //        if (selectedPickUpPoint != null)
+    //            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
+    //    }
 
-        //model
-        var model = await _checkoutModelFactory.PrepareShippingMethodModelAsync(cart, await _customerService.GetCustomerShippingAddressAsync(customer));
+    //    //model
+    //    var model = await _checkoutModelFactory.PrepareShippingMethodModelAsync(cart, await _customerService.GetCustomerShippingAddressAsync(customer));
 
-        if (_shippingSettings.BypassShippingMethodSelectionIfOnlyOne &&
-            model.ShippingMethods.Count == 1)
-        {
-            //if we have only one shipping method, then a customer doesn't have to choose a shipping method
-            await _genericAttributeService.SaveAttributeAsync(customer,
-                NopCustomerDefaults.SelectedShippingOptionAttribute,
-                model.ShippingMethods.First().ShippingOption,
-                store.Id);
+    //    if (_shippingSettings.BypassShippingMethodSelectionIfOnlyOne &&
+    //        model.ShippingMethods.Count == 1)
+    //    {
+    //        //if we have only one shipping method, then a customer doesn't have to choose a shipping method
+    //        await _genericAttributeService.SaveAttributeAsync(customer,
+    //            NopCustomerDefaults.SelectedShippingOptionAttribute,
+    //            model.ShippingMethods.First().ShippingOption,
+    //            store.Id);
 
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
-        }
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
+    //    }
 
-        return View(model);
-    }
+    //    return View(model);
+    //}
 
-    [HttpPost, ActionName("ShippingMethod")]
-    [FormValueRequired("nextstep")]
-    public virtual async Task<IActionResult> SelectShippingMethod(string shippingoption, IFormCollection form)
-    {
-        //validation
-        if (_orderSettings.CheckoutDisabled)
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //[HttpPost, ActionName("ShippingMethod")]
+    //[FormValueRequired("nextstep")]
+    //public virtual async Task<IActionResult> SelectShippingMethod(string shippingoption, IFormCollection form)
+    //{
+    //    //validation
+    //    if (_orderSettings.CheckoutDisabled)
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        var customer = await _workContext.GetCurrentCustomerAsync();
-        var store = await _storeContext.GetCurrentStoreAsync();
-        var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
+    //    var customer = await _workContext.GetCurrentCustomerAsync();
+    //    var store = await _storeContext.GetCurrentStoreAsync();
+    //    var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
 
-        if (!cart.Any())
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //    if (!cart.Any())
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        if (_orderSettings.OnePageCheckoutEnabled)
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_ONE_PAGE);
+    //    if (_orderSettings.OnePageCheckoutEnabled)
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_ONE_PAGE);
 
-        if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
-            return Challenge();
+    //    if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
+    //        return Challenge();
 
-        if (!await _shoppingCartService.ShoppingCartRequiresShippingAsync(cart))
-        {
-            await _genericAttributeService.SaveAttributeAsync<ShippingOption>(customer,
-                NopCustomerDefaults.SelectedShippingOptionAttribute, null, store.Id);
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
-        }
+    //    if (!await _shoppingCartService.ShoppingCartRequiresShippingAsync(cart))
+    //    {
+    //        await _genericAttributeService.SaveAttributeAsync<ShippingOption>(customer,
+    //            NopCustomerDefaults.SelectedShippingOptionAttribute, null, store.Id);
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
+    //    }
 
-        //pickup point
-        if (_shippingSettings.AllowPickupInStore && _orderSettings.DisplayPickupInStoreOnShippingMethodPage)
-        {
-            var pickupInStore = ParsePickupInStore(form);
-            if (pickupInStore)
-            {
-                var pickupOption = await ParsePickupOptionAsync(cart, form);
-                await SavePickupOptionAsync(pickupOption);
+    //    //pickup point
+    //    if (_shippingSettings.AllowPickupInStore && _orderSettings.DisplayPickupInStoreOnShippingMethodPage)
+    //    {
+    //        var pickupInStore = ParsePickupInStore(form);
+    //        if (pickupInStore)
+    //        {
+    //            var pickupOption = await ParsePickupOptionAsync(cart, form);
+    //            await SavePickupOptionAsync(pickupOption);
 
-                return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
-            }
+    //            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
+    //        }
 
-            //set value indicating that "pick up in store" option has not been chosen
-            await _genericAttributeService.SaveAttributeAsync<PickupPoint>(customer, NopCustomerDefaults.SelectedPickupPointAttribute, null, store.Id);
-        }
+    //        //set value indicating that "pick up in store" option has not been chosen
+    //        await _genericAttributeService.SaveAttributeAsync<PickupPoint>(customer, NopCustomerDefaults.SelectedPickupPointAttribute, null, store.Id);
+    //    }
 
-        //parse selected method 
-        if (string.IsNullOrEmpty(shippingoption))
-            return await ShippingMethod();
-        var splittedOption = shippingoption.Split(_separator, StringSplitOptions.RemoveEmptyEntries);
-        if (splittedOption.Length != 2)
-            return await ShippingMethod();
-        var selectedName = splittedOption[0];
-        var shippingRateComputationMethodSystemName = splittedOption[1];
+    //    //parse selected method 
+    //    if (string.IsNullOrEmpty(shippingoption))
+    //        return await ShippingMethod();
+    //    var splittedOption = shippingoption.Split(_separator, StringSplitOptions.RemoveEmptyEntries);
+    //    if (splittedOption.Length != 2)
+    //        return await ShippingMethod();
+    //    var selectedName = splittedOption[0];
+    //    var shippingRateComputationMethodSystemName = splittedOption[1];
 
-        //find it
-        //performance optimization. try cache first
-        var shippingOptions = await _genericAttributeService.GetAttributeAsync<List<ShippingOption>>(customer,
-            NopCustomerDefaults.OfferedShippingOptionsAttribute, store.Id);
-        if (shippingOptions == null || !shippingOptions.Any())
-        {
-            //not found? let's load them using shipping service
-            shippingOptions = (await _shippingService.GetShippingOptionsAsync(cart, await _customerService.GetCustomerShippingAddressAsync(customer),
-                customer, shippingRateComputationMethodSystemName, store.Id)).ShippingOptions.ToList();
-        }
-        else
-        {
-            //loaded cached results. let's filter result by a chosen shipping rate computation method
-            shippingOptions = shippingOptions.Where(so => so.ShippingRateComputationMethodSystemName.Equals(shippingRateComputationMethodSystemName, StringComparison.InvariantCultureIgnoreCase))
-                .ToList();
-        }
+    //    //find it
+    //    //performance optimization. try cache first
+    //    var shippingOptions = await _genericAttributeService.GetAttributeAsync<List<ShippingOption>>(customer,
+    //        NopCustomerDefaults.OfferedShippingOptionsAttribute, store.Id);
+    //    if (shippingOptions == null || !shippingOptions.Any())
+    //    {
+    //        //not found? let's load them using shipping service
+    //        shippingOptions = (await _shippingService.GetShippingOptionsAsync(cart, await _customerService.GetCustomerShippingAddressAsync(customer),
+    //            customer, shippingRateComputationMethodSystemName, store.Id)).ShippingOptions.ToList();
+    //    }
+    //    else
+    //    {
+    //        //loaded cached results. let's filter result by a chosen shipping rate computation method
+    //        shippingOptions = shippingOptions.Where(so => so.ShippingRateComputationMethodSystemName.Equals(shippingRateComputationMethodSystemName, StringComparison.InvariantCultureIgnoreCase))
+    //            .ToList();
+    //    }
 
-        var shippingOption = shippingOptions
-            .Find(so => !string.IsNullOrEmpty(so.Name) && so.Name.Equals(selectedName, StringComparison.InvariantCultureIgnoreCase));
-        if (shippingOption == null)
-            return await ShippingMethod();
+    //    var shippingOption = shippingOptions
+    //        .Find(so => !string.IsNullOrEmpty(so.Name) && so.Name.Equals(selectedName, StringComparison.InvariantCultureIgnoreCase));
+    //    if (shippingOption == null)
+    //        return await ShippingMethod();
 
-        //save
-        await _genericAttributeService.SaveAttributeAsync(customer, NopCustomerDefaults.SelectedShippingOptionAttribute, shippingOption, store.Id);
+    //    //save
+    //    await _genericAttributeService.SaveAttributeAsync(customer, NopCustomerDefaults.SelectedShippingOptionAttribute, shippingOption, store.Id);
 
-        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
-    }
+    //    return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_METHOD);
+    //}
 
-    public virtual async Task<IActionResult> PaymentMethod()
-    {
-        //validation
-        if (_orderSettings.CheckoutDisabled)
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //public virtual async Task<IActionResult> PaymentMethod()
+    //{
+    //    //validation
+    //    if (_orderSettings.CheckoutDisabled)
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        var customer = await _workContext.GetCurrentCustomerAsync();
-        var store = await _storeContext.GetCurrentStoreAsync();
-        var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
+    //    var customer = await _workContext.GetCurrentCustomerAsync();
+    //    var store = await _storeContext.GetCurrentStoreAsync();
+    //    var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
 
-        if (!cart.Any())
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //    if (!cart.Any())
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        if (_orderSettings.OnePageCheckoutEnabled)
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_ONE_PAGE);
+    //    if (_orderSettings.OnePageCheckoutEnabled)
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_ONE_PAGE);
 
-        if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
-            return Challenge();
+    //    if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
+    //        return Challenge();
 
-        //Check whether payment workflow is required
-        //we ignore reward points during cart total calculation
-        var isPaymentWorkflowRequired = await _orderProcessingService.IsPaymentWorkflowRequiredAsync(cart, false);
-        if (!isPaymentWorkflowRequired)
-        {
-            await _genericAttributeService.SaveAttributeAsync<string>(customer,
-                NopCustomerDefaults.SelectedPaymentMethodAttribute, null, store.Id);
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_INFO);
-        }
+    //    //Check whether payment workflow is required
+    //    //we ignore reward points during cart total calculation
+    //    var isPaymentWorkflowRequired = await _orderProcessingService.IsPaymentWorkflowRequiredAsync(cart, false);
+    //    if (!isPaymentWorkflowRequired)
+    //    {
+    //        await _genericAttributeService.SaveAttributeAsync<string>(customer,
+    //            NopCustomerDefaults.SelectedPaymentMethodAttribute, null, store.Id);
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_INFO);
+    //    }
 
-        //filter by country
-        var filterByCountryId = 0;
-        if (_addressSettings.CountryEnabled)
-        {
-            filterByCountryId = (await _customerService.GetCustomerBillingAddressAsync(customer))?.CountryId ?? 0;
-        }
+    //    //filter by country
+    //    var filterByCountryId = 0;
+    //    if (_addressSettings.CountryEnabled)
+    //    {
+    //        filterByCountryId = (await _customerService.GetCustomerBillingAddressAsync(customer))?.CountryId ?? 0;
+    //    }
 
-        //model
-        var paymentMethodModel = await _checkoutModelFactory.PreparePaymentMethodModelAsync(cart, filterByCountryId);
+    //    //model
+    //    var paymentMethodModel = await _checkoutModelFactory.PreparePaymentMethodModelAsync(cart, filterByCountryId);
 
-        if (_paymentSettings.BypassPaymentMethodSelectionIfOnlyOne &&
-            paymentMethodModel.PaymentMethods.Count == 1 && !paymentMethodModel.DisplayRewardPoints)
-        {
-            //if we have only one payment method and reward points are disabled or the current customer doesn't have any reward points
-            //so customer doesn't have to choose a payment method
+    //    if (_paymentSettings.BypassPaymentMethodSelectionIfOnlyOne &&
+    //        paymentMethodModel.PaymentMethods.Count == 1 && !paymentMethodModel.DisplayRewardPoints)
+    //    {
+    //        //if we have only one payment method and reward points are disabled or the current customer doesn't have any reward points
+    //        //so customer doesn't have to choose a payment method
 
-            await _genericAttributeService.SaveAttributeAsync(customer,
-                NopCustomerDefaults.SelectedPaymentMethodAttribute,
-                paymentMethodModel.PaymentMethods[0].PaymentMethodSystemName,
-                store.Id);
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_INFO);
-        }
+    //        await _genericAttributeService.SaveAttributeAsync(customer,
+    //            NopCustomerDefaults.SelectedPaymentMethodAttribute,
+    //            paymentMethodModel.PaymentMethods[0].PaymentMethodSystemName,
+    //            store.Id);
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_INFO);
+    //    }
 
-        return View(paymentMethodModel);
-    }
+    //    return View(paymentMethodModel);
+    //}
 
-    [HttpPost, ActionName("PaymentMethod")]
-    [FormValueRequired("nextstep")]
-    public virtual async Task<IActionResult> SelectPaymentMethod(string paymentmethod, CheckoutPaymentMethodModel model)
-    {
-        //validation
-        if (_orderSettings.CheckoutDisabled)
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //[HttpPost, ActionName("PaymentMethod")]
+    //[FormValueRequired("nextstep")]
+    //public virtual async Task<IActionResult> SelectPaymentMethod(string paymentmethod, CheckoutPaymentMethodModel model)
+    //{
+    //    //validation
+    //    if (_orderSettings.CheckoutDisabled)
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        var customer = await _workContext.GetCurrentCustomerAsync();
-        var store = await _storeContext.GetCurrentStoreAsync();
-        var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
+    //    var customer = await _workContext.GetCurrentCustomerAsync();
+    //    var store = await _storeContext.GetCurrentStoreAsync();
+    //    var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
 
-        if (!cart.Any())
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //    if (!cart.Any())
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        if (_orderSettings.OnePageCheckoutEnabled)
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_ONE_PAGE);
+    //    if (_orderSettings.OnePageCheckoutEnabled)
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_ONE_PAGE);
 
-        if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
-            return Challenge();
+    //    if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
+    //        return Challenge();
 
-        //reward points
-        if (_rewardPointsSettings.Enabled)
-        {
-            await _genericAttributeService.SaveAttributeAsync(customer,
-                NopCustomerDefaults.UseRewardPointsDuringCheckoutAttribute, model.UseRewardPoints,
-                store.Id);
-        }
+    //    //reward points
+    //    if (_rewardPointsSettings.Enabled)
+    //    {
+    //        await _genericAttributeService.SaveAttributeAsync(customer,
+    //            NopCustomerDefaults.UseRewardPointsDuringCheckoutAttribute, model.UseRewardPoints,
+    //            store.Id);
+    //    }
 
-        //Check whether payment workflow is required
-        var isPaymentWorkflowRequired = await _orderProcessingService.IsPaymentWorkflowRequiredAsync(cart);
-        if (!isPaymentWorkflowRequired)
-        {
-            await _genericAttributeService.SaveAttributeAsync<string>(customer,
-                NopCustomerDefaults.SelectedPaymentMethodAttribute, null, store.Id);
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_INFO);
-        }
-        //payment method 
-        if (string.IsNullOrEmpty(paymentmethod))
-            return await PaymentMethod();
+    //    //Check whether payment workflow is required
+    //    var isPaymentWorkflowRequired = await _orderProcessingService.IsPaymentWorkflowRequiredAsync(cart);
+    //    if (!isPaymentWorkflowRequired)
+    //    {
+    //        await _genericAttributeService.SaveAttributeAsync<string>(customer,
+    //            NopCustomerDefaults.SelectedPaymentMethodAttribute, null, store.Id);
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_INFO);
+    //    }
+    //    //payment method 
+    //    if (string.IsNullOrEmpty(paymentmethod))
+    //        return await PaymentMethod();
 
-        if (!await _paymentPluginManager.IsPluginActiveAsync(paymentmethod, customer, store.Id))
-            return await PaymentMethod();
+    //    if (!await _paymentPluginManager.IsPluginActiveAsync(paymentmethod, customer, store.Id))
+    //        return await PaymentMethod();
 
-        //save
-        await _genericAttributeService.SaveAttributeAsync(customer,
-            NopCustomerDefaults.SelectedPaymentMethodAttribute, paymentmethod, store.Id);
+    //    //save
+    //    await _genericAttributeService.SaveAttributeAsync(customer,
+    //        NopCustomerDefaults.SelectedPaymentMethodAttribute, paymentmethod, store.Id);
 
-        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_INFO);
-    }
+    //    return RedirectToRoute(NopRouteNames.Standard.CHECKOUT_PAYMENT_INFO);
+    //}
 
     public virtual async Task<IActionResult> PaymentInfo()
     {
@@ -1480,28 +1480,28 @@ public partial class CheckoutController : BasePublicController
         });
     }
 
-    public virtual async Task<IActionResult> OnePageCheckout()
-    {
-        //validation
-        if (_orderSettings.CheckoutDisabled)
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //public virtual async Task<IActionResult> OnePageCheckout()
+    //{
+    //    //validation
+    //    if (_orderSettings.CheckoutDisabled)
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        var customer = await _workContext.GetCurrentCustomerAsync();
-        var store = await _storeContext.GetCurrentStoreAsync();
-        var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
+    //    var customer = await _workContext.GetCurrentCustomerAsync();
+    //    var store = await _storeContext.GetCurrentStoreAsync();
+    //    var cart = await _shoppingCartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
 
-        if (!cart.Any())
-            return RedirectToRoute(NopRouteNames.General.CART);
+    //    if (!cart.Any())
+    //        return RedirectToRoute(NopRouteNames.General.CART);
 
-        if (!_orderSettings.OnePageCheckoutEnabled)
-            return RedirectToRoute(NopRouteNames.Standard.CHECKOUT);
+    //    if (!_orderSettings.OnePageCheckoutEnabled)
+    //        return RedirectToRoute(NopRouteNames.Standard.CHECKOUT);
 
-        if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
-            return Challenge();
+    //    if (await _customerService.IsGuestAsync(customer) && !_orderSettings.AnonymousCheckoutAllowed)
+    //        return Challenge();
 
-        var model = await _checkoutModelFactory.PrepareOnePageCheckoutModelAsync(cart);
-        return View(model);
-    }
+    //    var model = await _checkoutModelFactory.PrepareOnePageCheckoutModelAsync(cart);
+    //    return View(model);
+    //}
 
     [HttpPost]
     public virtual async Task<IActionResult> OpcSaveBilling(CheckoutBillingAddressModel model, IFormCollection form)

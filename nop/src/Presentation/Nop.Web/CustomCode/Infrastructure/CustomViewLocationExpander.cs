@@ -12,6 +12,7 @@ namespace Nop.Web.CustomCode.Infrastructure
     /// </summary>
     public class CustomViewLocationExpander : IViewLocationExpander
     {
+
         public void PopulateValues(ViewLocationExpanderContext context)
         {
             // no-op: no cache-key values needed

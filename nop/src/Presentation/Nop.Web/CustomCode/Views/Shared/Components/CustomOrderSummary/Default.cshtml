@@ -5,22 +5,31 @@
 <div class="cc-panel cc-order-summary-panel" id="cc-order-summary-panel">
     <h2 class="cc-panel-title">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.Title")</h2>
 
-    <label class="cc-field-label">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.PoNumber")</label>
-    <input type="text" class="cc-text-input" id="cc-po-number"
-           placeholder="@await localizationService.GetResourceAsync("CustomCart.OrderSummary.PoNumberPlaceholder")" value="@Model.PurchaseOrderNumber" />
-
     <label class="cc-field-label">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.DiscountCode")</label>
     <div class="cc-discount-row">
         <input type="text" class="cc-text-input cc-discount-input" id="cc-discount-code"
                placeholder="@await localizationService.GetResourceAsync("CustomCart.OrderSummary.DiscountCodePlaceholder")" value="@Model.DiscountCouponCode" />
         <button type="button" class="cc-apply-btn" id="cc-apply-coupon">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.ApplyCoupon")</button>
     </div>
-    <div class="cc-discount-message" id="cc-discount-message" style="color:@(Model.DiscountApplied ? "#16a34a" : "#dc2626")">@Model.DiscountMessage</div>
+    <div class="cc-discount-message" id="cc-discount-message" style="color:@(Model.DiscountApplied ? "#16a34a" : "#dc2626")">
+        @Model.DiscountMessage
+        @if (Model.DiscountApplied)
+        {
+            <a href="#" id="cc-remove-coupon" class="cc-remove-coupon-link">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.RemoveCoupon")</a>
+        }
+    </div>
 
     <div class="cc-summary-row">
         <span>@await localizationService.GetResourceAsync("CustomCart.OrderSummary.SubTotal")</span>
         <span id="cc-summary-subtotal">@Model.SubTotalFormatted</span>
     </div>
+    @if (Model.DiscountApplied)
+    {
+        <div class="cc-summary-row" id="cc-summary-discount-row">
+            <span>@await localizationService.GetResourceAsync("CustomCart.OrderSummary.Discount")@(string.IsNullOrEmpty(Model.DiscountCouponCode) ? "" : $" - {Model.DiscountCouponCode}")</span>
+            <span id="cc-summary-discount">-@Model.DiscountAmountFormatted</span>
+        </div>
+    }
     <div class="cc-summary-row">
         <span>
             @await localizationService.GetResourceAsync("CustomCart.OrderSummary.ShippingFee")@(Model.ShippingFeeIsTaxable ? ": T" : "")
@@ -44,5 +53,5 @@
         <span id="cc-summary-total">@Model.TotalFormatted</span>
     </div>
 
-    <a href="@Model.CheckoutUrl" class="cc-checkout-btn">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.Checkout")</a>
+    <button type="button" class="cc-checkout-btn" id="cc-checkout-btn" data-checkout-url="@Model.CheckoutUrl">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.Checkout")</button>
 </div>

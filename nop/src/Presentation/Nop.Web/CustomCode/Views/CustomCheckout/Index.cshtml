@@ -1,0 +1,497 @@
+@using Nop.Web.CustomCode.Models
+@using Nop.Web.Framework.Mvc.Routing
+@using Nop.Web.Framework.UI
+
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@inject INopUrlHelper nopUrlHelper
+@inject INopHtmlHelper NopHtml
+
+@model CustomCheckoutModel
+
+@{
+    Layout = "~/Views/Shared/_ColumnsOne.cshtml";
+
+    NopHtml.AddTitleParts(
+        await localizationService.GetResourceAsync(
+            "CustomCheckout.PageTitle"));
+
+    NopHtml.AppendCssFileParts(
+        "~/CustomCode/css/customcart.css");
+
+    NopHtml.AppendCssFileParts(
+        "~/CustomCode/css/customcheckout.css");
+
+    NopHtml.AppendScriptParts(
+        ResourceLocation.Footer,
+        "~/CustomCode/js/customcart.js");
+
+    NopHtml.AppendScriptParts(
+        ResourceLocation.Footer,
+        "~/CustomCode/js/customcheckout.js");
+}
+
+<div class="cc-checkout-page">
+
+    <h1 class="cc-checkout-title">
+        @await localizationService.GetResourceAsync(
+            "CustomCheckout.PageTitle")
+    </h1>
+
+    <!-- ========================================================= -->
+    <!-- STEP 1 : CONTACT DETAILS                                  -->
+    <!-- ========================================================= -->
+
+    <div class="cc-step cc-step-active"
+         id="cc-step-contact-details"
+         data-step="1">
+
+        <div class="cc-step-header cc-step-header-active">
+
+            <span class="cc-step-badge">
+                1
+            </span>
+
+            <span class="cc-step-label">
+                @await localizationService.GetResourceAsync(
+                    "CustomCheckout.Step.ContactDetails")
+            </span>
+
+        </div>
+
+        <div class="cc-step-body">
+
+            <p class="cc-step-help">
+                @await localizationService.GetResourceAsync(
+                    "CustomCheckout.ContactDetails.Help")
+            </p>
+
+            <!-- ================= BILLING ================= -->
+
+            <form id="cc-billing-form"
+                  novalidate="novalidate">
+
+                @Html.AntiForgeryToken()
+
+                <h3 class="cc-address-heading">
+                    @await localizationService.GetResourceAsync(
+                        "CustomCheckout.BillingAddress")
+                </h3>
+
+                <div id="cc-billing-address-container">
+
+                    @await Html.PartialAsync(
+                        "~/CustomCode/Views/Checkout/_CheckoutBillingAddress.cshtml",
+                        Model.BillingAddress)
+
+                </div>
+
+            </form>
+
+            <!-- ================= SHIPPING ================= -->
+            @if (Model.ShippingRequired)
+            {
+                <form id="cc-shipping-form"
+                      novalidate="novalidate">
+
+                    @Html.AntiForgeryToken()
+
+                    <h3 class="cc-address-heading">
+                        @await localizationService.GetResourceAsync(
+                            "CustomCheckout.ShippingAddress")
+                    </h3>
+
+                    <div id="cc-shipping-address-container">
+
+                        @await Html.PartialAsync(
+                            "~/CustomCode/Views/Checkout/_CheckoutShippingAddress.cshtml",
+                            Model.ShippingAddress)
+
+                    </div>
+
+                </form>
+            }
+
+            <!-- ================= ERROR ================= -->
+
+            <div class="cc-step-error"
+                 id="cc-contact-details-error"
+                 style="display:none">
+            </div>
+
+            <!-- ================= CONTINUE ================= -->
+
+            <div class="cc-step-continue-wrap">
+
+                <button type="button"
+                        class="cc-continue-btn"
+                        id="cc-contact-details-continue">
+
+                    @await localizationService.GetResourceAsync(
+                        "CustomCheckout.Continue")
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- SAME cart/shipping AJAX config the cart page (/cart) uses. -->
+    <!-- customcart.js (shared with the cart page) reads this to    -->
+    <!-- power the fulfillment-method toggle, country/state cascade,-->
+    <!-- and the "Apply" button inside the ShippingMethod panel     -->
+    <!-- rendered below - identical endpoints, identical behavior.  -->
+    <!-- ========================================================= -->
+    <script>
+        window.ccCartRoutes = {
+            updateQuantity: '/cart/update-quantity',
+            removeItem: '/cart/remove-item',
+            saveForLater: '/cart/save-for-later',
+            removeAll: '/cart/remove-all',
+            estimateShipping: '/cart/estimate-shipping',
+            selectShippingMethod: '/cart/select-shipping-method',
+            orderSummary: '/cart/order-summary',
+            applyCoupon: '/cart/apply-coupon'
+        };
+    </script>
+
+    <!-- ========================================================= -->
+    <!-- STEP 2 : SHIPPING METHOD                                  -->
+    <!-- ========================================================= -->
+
+    <div class="cc-step"
+         id="cc-step-shipping-method"
+         data-step="2">
+
+        <div class="cc-step-header">
+
+            <span class="cc-step-badge">
+                2
+            </span>
+
+            <span class="cc-step-label">
+                @await localizationService.GetResourceAsync(
+                    "CustomCheckout.Step.ShippingMethod")
+            </span>
+
+        </div>
+
+        <div class="cc-step-body"
+             style="display:none">
+
+            <!-- ================================================= -->
+            <!-- IMPORTANT                                         -->
+            <!--                                                     -->
+            <!-- We render the SAME ShippingMethod ViewComponent   -->
+            <!-- that is used by the cart page.                    -->
+            <!--                                                     -->
+            <!-- We DO NOT load /CustomCheckout/ShippingMethod      -->
+            <!-- with AJAX anymore.                                 -->
+            <!-- ================================================= -->
+
+            <div id="cc-shipping-method-container">
+
+                @if (Model.ShippingRequired &&
+                     Model.ShippingEstimate != null)
+                {
+                        @await Component.InvokeAsync(
+                        "EstimateShipping",
+                        new
+                        {
+                            shippingModel = Model.ShippingEstimate,
+                            displayMode = ShippingDisplayMode.Inline
+                        })
+                }
+
+            </div>
+
+
+            <!-- ================= ERROR ================= -->
+
+            <div class="cc-step-error"
+                 id="cc-shipping-method-error"
+                 style="display:none">
+            </div>
+
+
+            <!-- ================= NAVIGATION ================= -->
+
+            <div class="cc-step-nav">
+
+                <button type="button"
+                        class="cc-back-btn"
+                        id="cc-shipping-method-back">
+
+                    @await localizationService.GetResourceAsync(
+                        "CustomCheckout.Back")
+
+                </button>
+
+                <button type="button"
+                        class="cc-continue-btn"
+                        id="cc-shipping-method-continue">
+
+                    @await localizationService.GetResourceAsync(
+                        "CustomCheckout.Continue")
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- STEP 3 : PAYMENT METHOD                                  -->
+    <!-- ========================================================= -->
+
+    <div class="cc-step"
+         id="cc-step-payment-method"
+         data-step="3">
+
+        <div class="cc-step-header">
+
+            <span class="cc-step-badge">
+                3
+            </span>
+
+            <span class="cc-step-label">
+                @await localizationService.GetResourceAsync(
+                    "CustomCheckout.Step.PaymentMethod")
+            </span>
+
+        </div>
+
+        <div class="cc-step-body"
+             style="display:none">
+
+            <div id="cc-payment-method-container">
+            </div>
+
+            <div class="cc-step-error"
+                 id="cc-payment-method-error"
+                 style="display:none">
+            </div>
+
+            <div class="cc-step-nav">
+
+                <button type="button"
+                        class="cc-back-btn"
+                        id="cc-payment-method-back">
+
+                    @await localizationService.GetResourceAsync(
+                        "CustomCheckout.Back")
+
+                </button>
+
+                <button type="button"
+                        class="cc-continue-btn"
+                        id="cc-payment-method-continue">
+
+                    @await localizationService.GetResourceAsync(
+                        "CustomCheckout.Continue")
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- STEP 4 : CONFIRM ORDER                                   -->
+    <!-- ========================================================= -->
+
+    <div class="cc-step"
+         id="cc-step-confirm-order"
+         data-step="4">
+
+        <div class="cc-step-header">
+
+            <span class="cc-step-badge">
+                4
+            </span>
+
+            <span class="cc-step-label">
+                @await localizationService.GetResourceAsync(
+                    "CustomCheckout.Step.ConfirmOrder")
+            </span>
+
+        </div>
+
+        <div class="cc-step-body"
+             style="display:none">
+
+            <div id="cc-confirm-order-container">
+            </div>
+
+            <div class="cc-step-error"
+                 id="cc-confirm-order-error"
+                 style="display:none">
+            </div>
+
+            <div class="cc-step-nav">
+
+                <button type="button"
+                        class="cc-back-btn"
+                        id="cc-confirm-order-back">
+
+                    @await localizationService.GetResourceAsync(
+                        "CustomCheckout.Back")
+
+                </button>
+
+                <button type="button"
+                        class="cc-continue-btn"
+                        id="cc-confirm-order-place">
+
+                    @await localizationService.GetResourceAsync(
+                        "CustomCheckout.PlaceOrder")
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ============================================================= -->
+<!-- CHECKOUT JAVASCRIPT CONFIGURATION                             -->
+<!-- ============================================================= -->
+
+<script>
+
+    window.ccCheckoutConfig = {
+
+        shippingRequired:
+            @(Model.ShippingRequired ? "true" : "false"),
+
+        routes: {
+
+            /*
+             * Step 1
+             */
+            billing:
+                '@Url.Content("~/checkout/OpcSaveBilling")',
+
+            shipping:
+                '@Url.Content("~/checkout/OpcSaveShipping")',
+
+            /*
+             * Add/Edit address book entry (shared by billing + shipping).
+             */
+            saveAddress:
+                '@Url.Content("~/CustomCheckout/SaveAddress")',
+
+            /*
+             * Step 2
+             *
+             * This is the SAVE endpoint.
+             *
+             * It is NOT used to render the shipping HTML.
+             */
+            shippingMethod:
+                '@Url.Content("~/checkout/OpcSaveShippingMethod")',
+
+            /*
+             * GET endpoint that re-renders the ShippingMethod
+             * ViewComponent (the SAME one the cart page uses) using
+             * whatever shipping address the customer just saved in
+             * Step 1. This is what makes Step 2 actually reflect real,
+             * current shipping options instead of whatever was
+             * server-rendered at the very first page load.
+             */
+            refreshShippingMethod:
+                '@Url.Content("~/CustomCheckout/RefreshShippingMethod")',
+
+            /*
+             * Step 3
+             */
+            paymentMethod:
+                '@Url.Content("~/checkout/OpcSavePaymentMethod")',
+
+            paymentInfo:
+                '@Url.Content("~/checkout/OpcSavePaymentInfo")',
+
+            /*
+             * GET endpoint that renders the custom-styled Step 3 partial
+             * (CustomCheckoutController.PaymentMethod -> the REAL
+             * ICheckoutModelFactory.PreparePaymentMethodModelAsync model,
+             * just wrapped in our own markup).
+             */
+            paymentMethodView:
+                '@Url.Content("~/CustomCheckout/PaymentMethod")',
+
+            /*
+             * Step 4
+             */
+            confirmOrder:
+                '@Url.Content("~/checkout/OpcConfirmOrder")',
+
+            /*
+             * GET endpoint that renders the custom-styled Step 4 partial
+             * (CustomCheckoutController.ConfirmOrder -> the REAL
+             * ICheckoutModelFactory.PrepareConfirmOrderModelAsync model,
+             * plus a read-only recap of the addresses/shipping/payment
+             * that were just saved through the real Opc* actions, and the
+             * real Order Summary totals via IOrderTotalCalculationService).
+             */
+            confirmOrderView:
+                '@Url.Content("~/CustomCheckout/ConfirmOrder")',
+
+            /*
+             * Reuses the SAME real coupon-code pipeline the cart page
+             * uses (CustomShoppingCartController.ApplyCoupon), so Step 4's
+             * "Apply coupon" field doesn't invent a second implementation.
+             */
+            applyCoupon:
+                '@Url.Content("~/cart/apply-coupon")',
+
+            /*
+             * Optional shipping estimation endpoint.
+             *
+             * This is not used to replace the Step 2 component
+             * in the current implementation.
+             */
+            estimateShipping:
+                '@Url.Content("~/checkout/estimate-shipping")'
+        },
+
+        /*
+         * Payment/confirmation sections returned by
+         * nopCommerce AJAX actions.
+         */
+        sectionContainerMap: {
+
+            'payment-method':
+                'cc-payment-method-container',
+
+            'paymentmethod':
+                'cc-payment-method-container',
+
+            'payment-info':
+                'cc-payment-method-container',
+
+            'paymentinfo':
+                'cc-payment-method-container',
+
+            'confirm-order':
+                'cc-confirm-order-container',
+
+            'confirmorder':
+                'cc-confirm-order-container'
+        }
+    };
+
+</script>

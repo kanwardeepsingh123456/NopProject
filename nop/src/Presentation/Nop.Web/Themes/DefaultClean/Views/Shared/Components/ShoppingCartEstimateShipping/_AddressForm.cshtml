@@ -1,0 +1,23 @@
+﻿@model CustomShippingEstimateModel
+@using Nop.Web.CustomCode.Models
+@inject Nop.Services.Localization.ILocalizationService localizationService
+
+
+<div class="cc-postal-form" id="es-address-form" data-states-url="@Url.RouteUrl("GetStatesByCountryId")">
+    <select id="es-country" name="countryId" class="cc-postal-input" asp-items="Model.AvailableCountries"></select>
+
+    <select id="es-state" name="stateProvinceId" class="cc-postal-input" asp-items="Model.AvailableStates"></select>
+
+    @if (Model.UseCity)
+    {
+        <input type="text" id="es-city" name="city" class="cc-postal-input"
+               placeholder="City" value="@Model.City" />
+    }
+
+    <input type="text" id="es-zip" name="zipPostalCode" class="cc-postal-input"
+           placeholder="Zip / postal code" value="@Model.ZipPostalCode" />
+
+    <button type="button" id="es-apply" class="cc-postal-submit">
+        @await localizationService.GetResourceAsync("Estimateshipping")     
+    </button>
+</div>

@@ -1,5 +1,4 @@
-using System.Collections.Generic;
-using Nop.Web.Framework.Models;
+﻿using Nop.Web.Framework.Models;
 
 namespace Nop.Web.CustomCode.Models
 {
@@ -7,21 +6,19 @@ namespace Nop.Web.CustomCode.Models
     /// Page-level model for the custom Shopping Cart view.
     /// The branch/delivery metadata is sourced from the current store
     /// (IStoreContext) and a warehouse lookup (IShippingService /
-    /// IWarehouseService), NOT hard-coded.
+    /// IWarehouseService)
     /// </summary>
+    
     public partial record CustomCartModel : BaseNopModel
     {
         public CustomCartModel()
         {
             Items = new List<CustomCartItemModel>();
         }
-
         public bool IsEditable { get; set; } = true;
-
-        /// <summary>Primary branch / warehouse name for the current customer's store.</summary>
+        
         public string PrimaryBranchName { get; set; }
 
-        /// <summary>Human readable delivery estimate, e.g. "next day".</summary>
         public string DeliveryEstimate { get; set; }
 
         public IList<CustomCartItemModel> Items { get; set; }
@@ -32,9 +29,24 @@ namespace Nop.Web.CustomCode.Models
 
         public string ContinueShoppingUrl { get; set; }
 
-        /// <summary>Populated only when the cart has items - mirrors the screenshot's two-column checkout panel.</summary>
         public CustomShippingEstimateModel ShippingEstimate { get; set; }
 
         public CustomOrderSummaryModel OrderSummary { get; set; }
+
+        public DateTime OrderDate { get; set; } = DateTime.Now;
+
+        public string OrderStatusText { get; set; }
+
+        public string CustomerFullName { get; set; }
+        public string CustomerEmail { get; set; }
+        public string CustomerPhone { get; set; }
+
+        public IList<string> CustomerAddressLines { get; set; } = new List<string>();
+
+        public string PaymentMethodText { get; set; }
+
+        public string CompanyPhone { get; set; }
+        public string CompanyEmail { get; set; }
+        public string CompanyWebsite { get; set; }
     }
 }

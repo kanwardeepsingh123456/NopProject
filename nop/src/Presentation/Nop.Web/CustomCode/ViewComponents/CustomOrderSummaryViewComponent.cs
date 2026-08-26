@@ -1,27 +1,27 @@
-﻿using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Nop.Web.CustomCode.Factories;
 using Nop.Web.CustomCode.Models;
 
 namespace Nop.Web.CustomCode.ViewComponents
 {
     /// <summary>
-    /// Renders the "Order Summary" panel (PO number, coupon, Sub-Total,
-    /// Shipping fee, Total Shipping, GST Tax, Total, Checkout button).
-    /// Invoked from Cart.cshtml via:
-    ///   @await Component.InvokeAsync("OrderSummary", new { summaryModel = Model.OrderSummary })
-    /// and re-rendered by the AJAX actions using the same
-    /// "~/CustomCode/Views/Shared/Components/OrderSummary/Default.cshtml".
+    /// Renders the "Order Summary" panel 
     /// </summary>
     public class CustomOrderSummaryViewComponent : ViewComponent
     {
-        private readonly ICustomCartModelFactory _customCartModelFactory;
+        #region Fields
 
+        private readonly ICustomCartModelFactory _customCartModelFactory;
+        #endregion
+
+        #region Ctor
         public CustomOrderSummaryViewComponent(ICustomCartModelFactory customCartModelFactory)
         {
             _customCartModelFactory = customCartModelFactory;
         }
+        #endregion
 
+        #region Methods
         public async Task<IViewComponentResult> InvokeAsync(CustomOrderSummaryModel summaryModel = null)
         {
             if (summaryModel == null)
@@ -33,5 +33,7 @@ namespace Nop.Web.CustomCode.ViewComponents
 
             return View(summaryModel);
         }
+        #endregion
+
     }
 }

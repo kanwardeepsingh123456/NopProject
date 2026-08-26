@@ -1,0 +1,37 @@
+@model Nop.Web.Models.Topics.TopicModel
+@inject Nop.Services.Localization.ILocalizationService localizationService
+
+<div class="cc-modal-overlay" id="cc-terms-modal" aria-hidden="true" style="display:none">
+    <div class="cc-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="cc-terms-modal-title"
+         tabindex="-1">
+
+        <div class="cc-modal-header">
+            <h2 id="cc-terms-modal-title" class="cc-modal-title">@(Model != null ? Model.Title : await localizationService.GetResourceAsync("CustomCart.Terms.Title"))</h2>
+            <a href="#" class="cc-modal-close" id="cc-terms-close">@await localizationService.GetResourceAsync("CustomCart.Terms.Close")</a>
+        </div>
+
+        <div class="cc-modal-body" tabindex="0">
+            @if (Model != null)
+            {
+                @Html.Raw(Model.Body)
+            }
+            else
+            {
+                <p>@await localizationService.GetResourceAsync("CustomCart.Terms.Unavailable")</p>
+            }
+        </div>
+
+        <div class="cc-modal-footer">
+            <label class="cc-terms-checkbox-label" for="cc-terms-agree">
+                <input type="checkbox" id="cc-terms-agree" class="cc-checkbox-accent" />
+                @await localizationService.GetResourceAsync("CustomCart.Terms.AgreeLabel")
+            </label>
+            <button type="button" class="cc-checkout-btn cc-modal-checkout-btn" id="cc-modal-checkout" disabled="disabled">
+                @await localizationService.GetResourceAsync("CustomCart.OrderSummary.Checkout")
+            </button>
+        </div>
+    </div>
+</div>

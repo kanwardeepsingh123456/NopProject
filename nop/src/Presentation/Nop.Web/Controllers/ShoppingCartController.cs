@@ -1,5 +1,7 @@
 ﻿using System.Net;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Primitives;
 using Nop.Core;
 using Nop.Core.Caching;
@@ -38,9 +40,9 @@ using Nop.Web.Framework.Mvc.Routing;
 using Nop.Web.Infrastructure.Cache;
 using Nop.Web.Models.Media;
 using Nop.Web.Models.ShoppingCart;
-
+    
 namespace Nop.Web.Controllers;
-
+                    
 [AutoValidateAntiforgeryToken]
 public partial class ShoppingCartController : BasePublicController
 {
@@ -84,7 +86,7 @@ public partial class ShoppingCartController : BasePublicController
     protected readonly ShoppingCartSettings _shoppingCartSettings;
     protected readonly ShippingSettings _shippingSettings;
     private static readonly char[] _separator = [','];
-
+     
     #endregion
 
     #region Ctor
@@ -125,7 +127,11 @@ public partial class ShoppingCartController : BasePublicController
         MediaSettings mediaSettings,
         OrderSettings orderSettings,
         ShoppingCartSettings shoppingCartSettings,
-        ShippingSettings shippingSettings)
+        ShippingSettings shippingSettings, 
+        IPdfService pdfService,
+        IOrderTotalCalculationService orderTotalCalculationService,
+        ICompositeViewEngine viewEngine,
+        ITempDataProvider tempDataProvider)
     {
         _captchaSettings = captchaSettings;
         _customerSettings = customerSettings;
@@ -163,7 +169,11 @@ public partial class ShoppingCartController : BasePublicController
         _mediaSettings = mediaSettings;
         _orderSettings = orderSettings;
         _shoppingCartSettings = shoppingCartSettings;
-        _shippingSettings = shippingSettings;
+        _shippingSettings = shippingSettings; 
+        _pdfService = pdfService;
+        _orderTotalCalculationService = orderTotalCalculationService;
+        _viewEngine = viewEngine;
+        _tempDataProvider = tempDataProvider;
     }
 
     #endregion
@@ -1200,18 +1210,18 @@ public partial class ShoppingCartController : BasePublicController
         });
     }
 
-    public virtual async Task<IActionResult> Cart()
-    {
-        if (!await _permissionService.AuthorizeAsync(StandardPermission.PublicStore.ENABLE_SHOPPING_CART))
-            return RedirectToRoute(NopRouteNames.General.HOMEPAGE);
+    //public virtual async Task<IActionResult> Cart()
+    //{
+    //    if (!await _permissionService.AuthorizeAsync(StandardPermission.PublicStore.ENABLE_SHOPPING_CART))
+    //        return RedirectToRoute(NopRouteNames.General.HOMEPAGE);
 
-        var store = await _storeContext.GetCurrentStoreAsync();
-        var cart = await _shoppingCartService.GetShoppingCartAsync(await _workContext.GetCurrentCustomerAsync(), ShoppingCartType.ShoppingCart, store.Id);
-        var model = new ShoppingCartModel();
-        model = await _shoppingCartModelFactory.PrepareShoppingCartModelAsync(model, cart);
+    //    var store = await _storeContext.GetCurrentStoreAsync();
+    //    var cart = await _shoppingCartService.GetShoppingCartAsync(await _workContext.GetCurrentCustomerAsync(), ShoppingCartType.ShoppingCart, store.Id);
+    //    var model = new ShoppingCartModel();
+    //    model = await _shoppingCartModelFactory.PrepareShoppingCartModelAsync(model, cart);
  
-        return View(model);
-    }
+    //    return View(model);
+    //}
 
     [HttpPost, ActionName("Cart")]
     [FormValueRequired("updatecart")]

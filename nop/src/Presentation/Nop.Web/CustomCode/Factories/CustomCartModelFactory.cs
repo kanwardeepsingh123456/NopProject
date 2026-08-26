@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nop.Core;
+﻿using Nop.Core;
 using Nop.Core.Domain.Common;
+using Nop.Core.Domain.Customers;
 using Nop.Core.Domain.Media;
 using Nop.Core.Domain.Orders;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -17,17 +14,16 @@ using Nop.Services.Shipping;
 using Nop.Web.CustomCode.Models;
 using Nop.Web.Models.ShoppingCart;
 using Nop.Services.Common;
+using Nop.Core.Domain.Shipping;
+using Nop.Services.Messages;
+using Nop.Core.Domain.Messages;							
 
 namespace Nop.Web.CustomCode.Factories
 {
     public partial class CustomCartModelFactory : ICustomCartModelFactory
-    {
-        // Business rule: spend threshold to unlock free shipping, as shown in
-        // the screenshot ("$0 ... $500.00" bar). Stock nopCommerce has no
-        // built-in "free shipping threshold" setting, and we're not allowed
-        // to add a DB/settings entity for this task, so it's kept as a
-        // constant here. Wire this to a real ShippingSettings property (or
-        // appsettings.json section) when a persistent value is needed.
+    {    
+        #region Fields
+
         private const decimal FreeShippingThreshold = 500.00m;
 
         private readonly IWorkContext _workContext;
@@ -47,6 +43,15 @@ namespace Nop.Web.CustomCode.Factories
         private readonly MediaSettings _mediaSettings;
         private readonly AddressSettings _addressSettings;
         protected readonly IWarehouseService _warehouseService;
+        private readonly IGenericAttributeService _genericAttributeService;
+		private readonly Nop.Services.Payments.IPaymentPluginManager _paymentPluginManager;
+        private readonly Nop.Core.Domain.Messages.EmailAccountSettings _emailAccountSettings;
+        private readonly Nop.Services.Messages.IEmailAccountService _emailAccountService;																				   
+
+        #endregion
+
+        #region Ctor
+
         public CustomCartModelFactory(
             IWorkContext workContext,
             IStoreContext storeContext,
@@ -64,8 +69,12 @@ namespace Nop.Web.CustomCode.Factories
             ICustomerService customerService,
             MediaSettings mediaSettings,
             AddressSettings addressSettings,
-            IWarehouseService warehouseService)
-        {
+            IWarehouseService warehouseService,
+            IGenericAttributeService genericAttributeService,
+            Nop.Services.Payments.IPaymentPluginManager paymentPluginManager,
+            Nop.Core.Domain.Messages.EmailAccountSettings emailAccountSettings,
+            Nop.Services.Messages.IEmailAccountService emailAccountService)
+       {
             _workContext = workContext;
             _storeContext = storeContext;
             _shoppingCartService = shoppingCartService;
@@ -83,7 +92,15 @@ namespace Nop.Web.CustomCode.Factories
             _mediaSettings = mediaSettings;
             _addressSettings = addressSettings;
             _warehouseService = warehouseService;
+            _genericAttributeService = genericAttributeService;
+			_paymentPluginManager = paymentPluginManager;
+            _emailAccountSettings = emailAccountSettings;
+            _emailAccountService = emailAccountService;											 
         }
+
+        #endregion
+
+        #region Methods
 
         public virtual async Task<CustomCartModel> PrepareCustomCartModelAsync()
         {
@@ -91,7 +108,7 @@ namespace Nop.Web.CustomCode.Factories
             var store = await _storeContext.GetCurrentStoreAsync();
 
             // Reuse the CORE cart items (stock validation, prices, discounts,
-            // tax all already applied by the platform).
+            // tax all already applied).
             var cart = await _shoppingCartService.GetShoppingCartAsync(
                 customer, ShoppingCartType.ShoppingCart, store.Id);
 
@@ -117,14 +134,6 @@ namespace Nop.Web.CustomCode.Factories
 
             foreach (var coreItem in coreModel.Items)
             {
-                //var product = await _productService.GetProductByIdAsync(coreItem.ProductId);
-                //if (product == null)
-                //    continue;
-
-                //var (pictureUrl, _) = await _pictureService.GetPictureUrlAsync(
-                //    (await _pictureService.GetProductPictureAsync(product, coreItem.AttributesInfo))?.Id ?? 0,
-                //    _mediaSettings.CartThumbPictureSize);
-
                 var product = await _productService.GetProductByIdAsync(coreItem.ProductId);
                 if (product == null)
                     continue;
@@ -138,14 +147,23 @@ namespace Nop.Web.CustomCode.Factories
                     _mediaSettings.CartThumbPictureSize,
                     true)).Url;
 
+                var itemWarehouseName = primaryWarehouse?.Name;
+                if (product.WarehouseId > 0)
+                {
+                    var productWarehouse = await _warehouseService.GetWarehouseByIdAsync(product.WarehouseId);
+                    if (productWarehouse != null)
+                        itemWarehouseName = productWarehouse.Name;
+                }															 
                 model.Items.Add(new CustomCartItemModel
                 {
                     Id = coreItem.Id,
                     ProductId = coreItem.ProductId,
                     Sku = await _productService.FormatSkuAsync(product) ?? product.Sku,
+						 WarehouseName = itemWarehouseName,
+                   							  
                     ProductName = coreItem.ProductName,
                     ProductSeName = coreItem.ProductSeName,
-                    UnitOfMeasure = "EA",
+                    UnitOfMeasure = "EA",																		 
                     PictureUrl = pictureUrl,
                     PictureAlt = coreItem.ProductName,
                     UnitPriceExclTax = coreItem.UnitPrice,
@@ -161,9 +179,6 @@ namespace Nop.Web.CustomCode.Factories
 
             if (model.Items.Any())
             {
-                // Initial load defaults to the customer's saved shipping
-                // address (same source the real checkout page uses) and the
-                // "Have Order Delivered" method.
                 var shippingAddress = customer.ShippingAddressId.HasValue
                     ? await _addressService.GetAddressByIdAsync(customer.ShippingAddressId.Value)
                     : null;
@@ -177,7 +192,7 @@ namespace Nop.Web.CustomCode.Factories
 
                 model.OrderSummary = await PrepareOrderSummaryModelAsync(model.ShippingEstimate);
             }
-
+ 
             return model;
         }
 
@@ -208,17 +223,8 @@ namespace Nop.Web.CustomCode.Factories
                 new[] { shippingModel.StateProvinceName, city, zipPostalCode }
                     .Where(part => !string.IsNullOrWhiteSpace(part)));
 
-            // Dropdown data for the "Have Order Delivered" address form -
-            // same source (ICountryService/IStateProvinceService) and same
-            // AddressSettings.CityEnabled flag core's own Estimate Shipping
-            // popup uses. Nothing new is configured here.
             shippingModel.UseCity = _addressSettings.CityEnabled;
 
-            // NOTE: verify these two signatures against your installed
-            // nopCommerce 4.90.x build - some point releases require an
-            // explicit languageId/storeId, e.g.
-            // GetAllCountriesForShippingAsync(languageId, storeId) and
-            // GetStateProvincesByCountryIdAsync(countryId, languageId).
             var countries = await _countryService.GetAllCountriesForShippingAsync();
             shippingModel.AvailableCountries = countries
                 .Select(c => new SelectListItem { Text = c.Name, Value = c.Id.ToString(), Selected = c.Id == countryId })
@@ -242,8 +248,6 @@ namespace Nop.Web.CustomCode.Factories
                 });
             }
 
-            // Warehouse list reused by both "Use Own Transport" and
-            // "Click and Collect" options - sourced from IShippingService.
             var warehouses = await _warehouseService.GetAllWarehousesAsync();
             var codes = new[] { "T", "B" };
             for (var i = 0; i < warehouses.Count && i < codes.Length; i++)
@@ -284,17 +288,44 @@ namespace Nop.Web.CustomCode.Factories
 
                     if (getShippingOptionResponse.Success && getShippingOptionResponse.ShippingOptions.Any())
                     {
-                        var cheapest = getShippingOptionResponse.ShippingOptions
+                        var orderedOptions = getShippingOptionResponse.ShippingOptions
                             .OrderBy(so => so.Rate)
-                            .First();
+                            .ToList();
+
+                        var previouslySelected = shippingModel.ShippingOptions
+                            .FirstOrDefault(o => o.Selected)?.CombinedValue;
+
+                        var selectedCombinedValue = !string.IsNullOrEmpty(previouslySelected) &&
+                            orderedOptions.Any(so => $"{so.Name}___{so.ShippingRateComputationMethodSystemName}" == previouslySelected)
+                                ? previouslySelected
+                                : $"{orderedOptions[0].Name}___{orderedOptions[0].ShippingRateComputationMethodSystemName}";
+
+                        foreach (var option in orderedOptions)
+                        {
+                            var optionModel = new CustomShippingOptionModel
+                            {
+                                Name = option.Name, 
+                                SystemName = option.ShippingRateComputationMethodSystemName,
+                                Description = option.Description,
+                                Rate = option.Rate,
+                                RateFormatted = await _priceFormatter.FormatShippingPriceAsync(option.Rate, true),
+                                TransitDays = option.TransitDays,
+                                EstimatedDelivery = option.TransitDays.HasValue
+                                    ? DateTime.Today.AddDays(option.TransitDays.Value).ToString("ddd, dd MMM")
+                                    : string.Empty
+                            };
+
+                            optionModel.Selected = optionModel.CombinedValue == selectedCombinedValue;
+                            shippingModel.ShippingOptions.Add(optionModel);
+                        }
+
+                        var selected = shippingModel.ShippingOptions.First(o => o.Selected);
 
                         shippingModel.RateAvailable = true;
-                        shippingModel.RawShippingRate = cheapest.Rate;
-                        shippingModel.ShippingOptionName = cheapest.Name;
-                        shippingModel.EstimatedShippingRateFormatted =
-                            await _priceFormatter.FormatShippingPriceAsync(cheapest.Rate, true);
-                        shippingModel.EstimatedDeliveryText =
-                            await _localizationService.GetResourceAsync("CustomCart.Delivery.NextDay");
+                        shippingModel.RawShippingRate = selected.Rate;
+                        shippingModel.ShippingOptionName = selected.Name;
+                        shippingModel.EstimatedShippingRateFormatted = selected.RateFormatted;
+                        shippingModel.EstimatedDeliveryText = selected.EstimatedDelivery;
                     }
                     else
                     {
@@ -306,13 +337,10 @@ namespace Nop.Web.CustomCode.Factories
                 }
                 else
                 {
-                    shippingModel.HasRateError = true;
-                    shippingModel.RateErrorMessage = await _localizationService.GetResourceAsync("CustomCart.Shipping.RateError");
                 }
             }
             else
             {
-                // Own Transport / Click and Collect - no carrier fee.
                 shippingModel.RateAvailable = true;
                 shippingModel.RawShippingRate = decimal.Zero;
                 shippingModel.ShippingOptionName = method == CustomFulfillmentMethod.UseOwnTransport
@@ -337,6 +365,99 @@ namespace Nop.Web.CustomCode.Factories
             return shippingModel;
         }
 
+        public virtual async Task<CustomShippingEstimateModel> SelectShippingOptionAsync(
+            string combinedValue, string city, int? stateProvinceId, string zipPostalCode, int? countryId)
+        {
+            var shippingModel = await PrepareShippingEstimateModelAsync(
+                CustomFulfillmentMethod.HaveOrderDelivered, city, stateProvinceId, zipPostalCode, countryId);
+
+            var chosen = shippingModel.ShippingOptions
+                .FirstOrDefault(o => o.CombinedValue == combinedValue);
+
+            if (chosen == null)
+                return shippingModel;
+
+            foreach (var option in shippingModel.ShippingOptions)
+                option.Selected = option.CombinedValue == combinedValue;
+
+            shippingModel.RawShippingRate = chosen.Rate;
+            shippingModel.ShippingOptionName = chosen.Name;
+            shippingModel.EstimatedShippingRateFormatted = chosen.RateFormatted;
+            shippingModel.EstimatedDeliveryText = chosen.EstimatedDelivery;
+
+            var customer = await _workContext.GetCurrentCustomerAsync();
+            var store = await _storeContext.GetCurrentStoreAsync();
+
+            var stockShippingOption = new ShippingOption
+            {
+                Name = chosen.Name,
+                Description = chosen.Description,
+                Rate = chosen.Rate,
+                ShippingRateComputationMethodSystemName = chosen.SystemName,
+                TransitDays = chosen.TransitDays
+            };
+
+            await _genericAttributeService.SaveAttributeAsync(
+                customer,
+                Core.Domain.Customers.NopCustomerDefaults.SelectedShippingOptionAttribute,
+                stockShippingOption,
+                store.Id);
+
+            return shippingModel;
+        }
+
+			public virtual async Task PrepareCartPdfMetadataAsync(CustomCartModel model)
+        {
+            var customer = await _workContext.GetCurrentCustomerAsync();
+            var store = await _storeContext.GetCurrentStoreAsync();
+
+            model.OrderDate = DateTime.Now;
+            model.OrderStatusText = "Not Yet Placed";
+            var firstName = "FirstName";
+            var lastName = "LastName";
+            var billingAddress = await _customerService.GetCustomerBillingAddressAsync(customer);
+            var shippingAddress = await _customerService.GetCustomerShippingAddressAsync(customer);
+            var addressForContact = billingAddress ?? shippingAddress;
+
+            var fullName = $"{firstName} {lastName}".Trim();
+            if (string.IsNullOrWhiteSpace(fullName) && addressForContact != null)
+                fullName = $"{addressForContact.FirstName} {addressForContact.LastName}".Trim();
+
+            model.CustomerFullName = fullName;
+            model.CustomerEmail = !string.IsNullOrWhiteSpace(customer.Email)
+                ? customer.Email
+                : addressForContact?.Email;
+            model.CustomerPhone = addressForContact?.PhoneNumber;
+
+            model.CustomerAddressLines = new List<string>();
+            if (addressForContact != null)
+            {
+                if (!string.IsNullOrWhiteSpace(addressForContact.Address1))
+                    model.CustomerAddressLines.Add(addressForContact.Address1);
+
+                var state = addressForContact.StateProvinceId.HasValue
+                    ? await _stateProvinceService.GetStateProvinceByIdAsync(addressForContact.StateProvinceId.Value)
+                    : null;
+
+                var cityStateZip = string.Join(", ", new[]
+                {
+                    addressForContact.City,
+                    state?.Name,
+                    addressForContact.ZipPostalCode
+                }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+                if (!string.IsNullOrWhiteSpace(cityStateZip))
+                    model.CustomerAddressLines.Add(cityStateZip);
+            }
+
+            model.PaymentMethodText = await _localizationService.GetResourceAsync("CustomCart.Pdf.PaymentMethod");
+
+            model.CompanyPhone = store.CompanyPhoneNumber;
+            model.CompanyWebsite = store.Url?.TrimEnd('/');
+
+            var emailAccount = await _emailAccountService.GetEmailAccountByIdAsync(_emailAccountSettings.DefaultEmailAccountId);
+            model.CompanyEmail = emailAccount?.Email;
+        }																									  
         public virtual async Task<CustomOrderSummaryModel> PrepareOrderSummaryModelAsync(CustomShippingEstimateModel shippingModel)
         {
             var customer = await _workContext.GetCurrentCustomerAsync();
@@ -347,75 +468,237 @@ namespace Nop.Web.CustomCode.Factories
             return await BuildOrderSummaryAsync(cart, shippingModel?.RawShippingRate);
         }
 
-        public virtual async Task<CustomOrderSummaryModel> ApplyCouponCodeAsync(string couponCode, CustomShippingEstimateModel shippingModel)
+        public virtual async Task<CustomOrderSummaryModel> ApplyCouponCodeAsync(
+                       string couponCode,
+                       CustomShippingEstimateModel shippingModel)
+        {
+            var customer = await _workContext.GetCurrentCustomerAsync();
+
+            if (string.IsNullOrWhiteSpace(couponCode))
+            {
+                await ClearAppliedCouponsAsync(customer);
+
+                var summary =
+                    await PrepareOrderSummaryModelAsync(shippingModel);
+
+                summary.DiscountApplied = false;
+                summary.DiscountCouponCode = string.Empty;
+                summary.DiscountMessage =
+                    await _localizationService.GetResourceAsync(
+                        "CustomCart.Discount.Empty");
+
+                return summary;
+            }
+
+            couponCode = couponCode.Trim();
+
+            // Save coupon code for the current customer
+            await _customerService.ApplyDiscountCouponCodeAsync(
+                customer,
+                couponCode);
+           
+            var summaryModel =
+                await PrepareOrderSummaryModelAsync(shippingModel);
+
+            summaryModel.DiscountMessage = summaryModel.DiscountApplied
+                ? await _localizationService.GetResourceAsync("CustomCart.Discount.Applied")
+                : await _localizationService.GetResourceAsync("CustomCart.Discount.NotApplicable");
+
+            return summaryModel;
+        }
+        public virtual async Task<CustomOrderSummaryModel> PrepareOrderSummaryModelForConfirmOrderAsync()
         {
             var customer = await _workContext.GetCurrentCustomerAsync();
             var store = await _storeContext.GetCurrentStoreAsync();
             var cart = await _shoppingCartService.GetShoppingCartAsync(
                 customer, ShoppingCartType.ShoppingCart, store.Id);
 
-            if (string.IsNullOrWhiteSpace(couponCode))
+            var shippingTotal = await _orderTotalCalculationService.GetShoppingCartShippingTotalAsync(cart);
+
+            return await BuildOrderSummaryAsync(cart, shippingTotal);
+        }
+
+        public virtual async Task ClearAppliedCouponsAsync(Customer customer)
+        {
+            foreach (var appliedCode in await _customerService.ParseAppliedDiscountCouponCodesAsync(customer))
             {
-                var emptySummary = await BuildOrderSummaryAsync(cart, shippingModel?.RawShippingRate);
-                emptySummary.DiscountApplied = false;
-                emptySummary.DiscountMessage = await _localizationService.GetResourceAsync("CustomCart.Discount.Empty");
-                return emptySummary;
+                await _customerService.RemoveDiscountCouponCodeAsync(customer, appliedCode);
             }
-
-            // Reuse the SAME customer-coupon-code storage the core checkout
-            // uses (generic-attribute backed), rather than a custom table.
-            // NOTE: confirm the exact extension method name/signature
-            // against your installed nopCommerce 4.90.x version.
-            await _customerService.ApplyDiscountCouponCodeAsync(customer, couponCode.Trim());
-
-            var summary = await BuildOrderSummaryAsync(cart, shippingModel?.RawShippingRate);
-            summary.DiscountApplied = true;
-            summary.DiscountCouponCode = couponCode.Trim();
-            summary.DiscountMessage = await _localizationService.GetResourceAsync("CustomCart.Discount.Applied");
-
-            return summary;
         }
 
         private async Task<CustomOrderSummaryModel> BuildOrderSummaryAsync(
-            IList<ShoppingCartItem> cart, decimal? knownShippingRate)
+                    IList<ShoppingCartItem> cart,
+                    decimal? knownShippingRate)
         {
             var summary = new CustomOrderSummaryModel();
 
-            var (_, _, subTotalWithoutDiscount, _, _) =
-                await _orderTotalCalculationService.GetShoppingCartSubTotalAsync(cart, includingTax: false);
-            summary.SubTotalFormatted = await _priceFormatter.FormatPriceAsync(subTotalWithoutDiscount, true, false);
+            // SUBTOTAL
 
-            var (taxTotal, _) = await _orderTotalCalculationService.GetTaxTotalAsync(cart);
-            summary.GstTaxFormatted = await _priceFormatter.FormatPriceAsync(taxTotal, true, false);
+            var (
+                discountAmountInclTax,
+                discountAmountExclTax,
+                appliedDiscounts,
+                subTotalWithoutDiscountInclTax,
+                subTotalWithoutDiscountExclTax,
+                subTotalWithDiscountInclTax,
+                subTotalWithDiscountExclTax,
+                _
+            ) = await _orderTotalCalculationService
+                .GetShoppingCartSubTotalsAsync(cart);
+
+            summary.SubTotalFormatted =
+                await _priceFormatter.FormatPriceAsync(
+                    subTotalWithoutDiscountExclTax,
+                    true,
+                    false);
+
+            // TAX
+
+            var (taxTotal, _) =
+                await _orderTotalCalculationService
+                    .GetTaxTotalAsync(cart);
+
+            summary.GstTaxFormatted =
+                await _priceFormatter.FormatPriceAsync(
+                    taxTotal,
+                    true,
+                    false);
+
+
+            // DISCOUNT
+
+            // GetShoppingCartTotalAsync is important here because
+            //  discount is "Assigned to order total".
+            var (
+                calculatedOrderTotal,
+                orderDiscountAmount,
+                orderAppliedDiscounts,
+                appliedGiftCards,
+                redeemedRewardPoints,
+                redeemedRewardPointsAmount
+            ) = await _orderTotalCalculationService
+                .GetShoppingCartTotalAsync(cart);
+
+            var discountAmount =
+                orderDiscountAmount > decimal.Zero
+                    ? orderDiscountAmount
+                    : discountAmountExclTax;
+
+            var customerForCoupon =
+                await _workContext.GetCurrentCustomerAsync();
+
+            var appliedCodes =
+                await _customerService.ParseAppliedDiscountCouponCodesAsync(
+                    customerForCoupon);
+
+            if (appliedCodes.Any())
+            {
+                var genuinelyValidCodes =
+                    orderAppliedDiscounts
+                        .Where(d => !string.IsNullOrEmpty(d.CouponCode))
+                        .Select(d => d.CouponCode)
+                        .ToList();
+
+                foreach (var code in appliedCodes)
+                {
+                    var stillValid =
+                        genuinelyValidCodes.Any(
+                            validCode => validCode.Equals(code, StringComparison.InvariantCultureIgnoreCase));
+
+                    if (!stillValid)
+                    {
+                        await _customerService.RemoveDiscountCouponCodeAsync(
+                            customerForCoupon,
+                            code);
+                    }
+                }
+
+                appliedCodes =
+                    await _customerService.ParseAppliedDiscountCouponCodesAsync(
+                        customerForCoupon);
+            }
+
+
+            summary.DiscountApplied =
+                discountAmount > decimal.Zero;
+
+            if (summary.DiscountApplied)
+            {
+                summary.DiscountAmountFormatted =
+                    await _priceFormatter.FormatPriceAsync(
+                        discountAmount,
+                        true,
+                        false);
+
+                summary.DiscountCouponCode =
+                    string.Join(", ", appliedCodes);
+            }
+            else
+            {
+                summary.DiscountAmountFormatted = "-";
+            }
+
+            // SHIPPING
 
             summary.ShippingFeeIsTaxable = true;
+
 
             if (knownShippingRate.HasValue)
             {
                 summary.ShippingFeeKnown = true;
-                summary.ShippingFeeFormatted = await _priceFormatter.FormatShippingPriceAsync(knownShippingRate.Value, true);
-                summary.TotalShippingKnown = true;
-                summary.TotalShippingFormatted = summary.ShippingFeeFormatted;
 
-                var total = subTotalWithoutDiscount + knownShippingRate.Value + taxTotal;
-                summary.TotalFormatted = await _priceFormatter.FormatPriceAsync(total, true, false);
+                summary.ShippingFeeFormatted =
+                    await _priceFormatter.FormatShippingPriceAsync(
+                        knownShippingRate.Value,
+                        true);
+
+                summary.TotalShippingKnown = true;
+
+                summary.TotalShippingFormatted =
+                    summary.ShippingFeeFormatted;
+
+                // FINAL TOTAL
+
+                var total =
+                    subTotalWithoutDiscountExclTax
+                    - discountAmount
+                    + knownShippingRate.Value
+                    + taxTotal;
+
+                summary.TotalFormatted =
+                    await _priceFormatter.FormatPriceAsync(
+                        total,
+                        true,
+                        false);
             }
             else
             {
                 summary.ShippingFeeKnown = false;
+
                 summary.ShippingFeeFormatted = "-";
+
                 summary.TotalShippingKnown = false;
-                summary.TotalShippingFormatted = await _localizationService.GetResourceAsync("CustomCart.Summary.CalculatedAtCheckout");
 
-                // Matches screenshot: Total shown WITHOUT shipping until a
-                // method/rate has been confirmed.
-                var total = subTotalWithoutDiscount + taxTotal;
-                summary.TotalFormatted = await _priceFormatter.FormatPriceAsync(total, true, false);
+                summary.TotalShippingFormatted =
+                    await _localizationService.GetResourceAsync(
+                        "CustomCart.Summary.CalculatedAtCheckout");
+
+                // FINAL TOTAL WITHOUT SHIPPING
+
+                var total =
+                    subTotalWithoutDiscountExclTax
+                    - discountAmount
+                    + taxTotal;
+
+                summary.TotalFormatted =
+                    await _priceFormatter.FormatPriceAsync(
+                        total,
+                        true,
+                        false);
             }
-
             return summary;
         }
-
+        
         private static string FormatWarehouseAddress(Core.Domain.Common.Address address)
         {
             if (address == null)
@@ -425,5 +708,6 @@ namespace Nop.Web.CustomCode.Factories
                 new[] { address.Address1, address.City, $"{address.ZipPostalCode}" }
                     .Where(part => !string.IsNullOrWhiteSpace(part)));
         }
+        #endregion
     }
 }

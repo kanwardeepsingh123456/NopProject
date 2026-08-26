@@ -1,0 +1,225 @@
+@using Nop.Web.CustomCode.Models
+@using Nop.Web.Framework.Mvc.Routing
+@model CustomConfirmOrderModel
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@inject INopUrlHelper NopUrl
+
+@if (!string.IsNullOrEmpty(Model.ConfirmModel.MinOrderTotalWarning) || Model.ConfirmModel.Warnings.Any())
+{
+    <div class="message-error cc-confirm-warnings">
+        @if (!string.IsNullOrEmpty(Model.ConfirmModel.MinOrderTotalWarning))
+        {
+            <div>@Model.ConfirmModel.MinOrderTotalWarning</div>
+        }
+        @if (Model.ConfirmModel.Warnings.Any())
+        {
+            <ul>
+                @foreach (var warning in Model.ConfirmModel.Warnings)
+                {
+                    <li>@warning</li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+<div class="cc-confirm-page">
+
+    @* ================= TOP ROW: CONTACT DETAILS  |  SHIPPING/PAYMENT ================= *@
+    <div class="cc-confirm-top-grid">
+
+        <div class="cc-confirm-panel">
+            <h2 class="cc-confirm-panel-title">@await localizationService.GetResourceAsync("CustomCheckout.ContactDetails")</h2>
+            <div class="cc-confirm-divider"></div>
+
+            <div class="cc-confirm-row">
+                <span class="cc-confirm-label">@await localizationService.GetResourceAsync("CustomCheckout.BillingAddress")</span>
+                <div class="cc-confirm-value">
+                    @if (!string.IsNullOrEmpty(Model.BillingAddressName))
+                    {
+                        <div class="cc-confirm-value-strong">@Model.BillingAddressName</div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.BillingAddressFormatted))
+                    {
+                        <div class="cc-confirm-address">@foreach (var line in Model.BillingAddressFormatted.Split('\n')) { <div>@line</div> }</div>
+                    }
+                </div>
+            </div>
+
+            @if (Model.ShippingRequired)
+            {
+                <div class="cc-confirm-row">
+                    <span class="cc-confirm-label">@await localizationService.GetResourceAsync("CustomCheckout.ShippingAddress")</span>
+                    <div class="cc-confirm-value">
+                        @if (Model.ShipToSameAddress)
+                        {
+                            <em>@await localizationService.GetResourceAsync("CustomCheckout.SameAsBilling")</em>
+                        }
+                        else if (!string.IsNullOrEmpty(Model.ShippingAddressFormatted))
+                        {
+                            <div class="cc-confirm-address">@foreach (var line in Model.ShippingAddressFormatted.Split('\n')) { <div>@line</div> }</div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="cc-confirm-panel">
+            @if (Model.ShippingRequired)
+            {
+                <h2 class="cc-confirm-panel-title">@await localizationService.GetResourceAsync("CustomCheckout.Step.ShippingMethod")</h2>
+                <div class="cc-confirm-divider"></div>
+                <div class="cc-confirm-row">
+                    <span class="cc-confirm-label">@await localizationService.GetResourceAsync("CustomCheckout.Step.ShippingMethod")</span>
+                    <div class="cc-confirm-value cc-confirm-value-link">@(Model.ShippingMethodName ?? await localizationService.GetResourceAsync("CustomCart.ShippingMethod.OwnTransport.Title"))</div>
+                </div>
+            }
+
+            <h2 class="cc-confirm-panel-title cc-confirm-panel-title-spaced">@await localizationService.GetResourceAsync("CustomCheckout.Payment")</h2>
+            <div class="cc-confirm-divider"></div>
+            <div class="cc-confirm-row">
+                <span class="cc-confirm-label">@await localizationService.GetResourceAsync("CustomCheckout.Step.PaymentMethod")</span>
+                <div class="cc-confirm-value cc-confirm-value-link">@(Model.PaymentMethodName ?? "-")</div>
+            </div>
+        </div>
+
+    </div>
+
+    @* ================= "USE OWN TRANSPORT" PICKUP STRIP ================= *@
+    @if (Model.ShowPickupDetails)
+    {
+        <div class="cc-confirm-transport-section">
+            <h2 class="cc-confirm-section-title">@await localizationService.GetResourceAsync("CustomCart.ShippingMethod.OwnTransport.Title.Short")</h2>
+            <p class="cc-confirm-section-desc">@await localizationService.GetResourceAsync("CustomCheckout.OwnTransport.Description")</p>
+            <div class="cc-confirm-divider"></div>
+            <div class="cc-meta-row">
+                <span class="cc-meta-item">
+                    <i class="cc-icon cc-icon-pin"></i>
+                    <strong>@await localizationService.GetResourceAsync("CustomCart.PrimaryBranch"):</strong> @Model.PrimaryBranchName
+                </span>
+                <span class="cc-meta-sep">|</span>
+                <span class="cc-meta-item">
+                    <i class="cc-icon cc-icon-truck"></i>
+                    <strong>@await localizationService.GetResourceAsync("CustomCheckout.PickupAddress"):</strong> @Model.PrimaryBranchPickupAddress
+                </span>
+                <span class="cc-meta-sep">|</span>
+                <span class="cc-meta-item cc-meta-muted">@await localizationService.GetResourceAsync("CustomCart.PricesExcludeTax")</span>
+            </div>
+        </div>
+    }
+
+    @* ================= ITEMS TABLE ================= *@
+    <div class="cc-confirm-items-wrap">
+        <table class="cc-cart-table cc-confirm-items-table">
+            <thead>
+                <tr>
+                    <th>@await localizationService.GetResourceAsync("CustomCart.Column.Sku")</th>
+                    <th class="cc-col-image">@await localizationService.GetResourceAsync("CustomCart.Column.Image")</th>
+                    <th>@await localizationService.GetResourceAsync("CustomCart.Column.Products")</th>
+                    <th class="cc-align-right">@await localizationService.GetResourceAsync("CustomCart.Column.Price")</th>
+                    <th class="cc-align-right">@await localizationService.GetResourceAsync("CustomCart.Column.Qty")</th>
+                    <th class="cc-align-right">@await localizationService.GetResourceAsync("CustomCart.Column.Total")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Sku</td>
+                        <td class="cc-col-image"><img src="@item.PictureUrl" alt="@item.PictureAlt" class="cc-product-image" /></td>
+                        <td>
+                            <div class="cc-confirm-item-name">@item.ProductName</div>
+                            <div class="cc-confirm-item-uom">UOM: @item.UnitOfMeasure</div>
+                        </td>
+                        <td class="cc-align-right">@item.UnitPriceExclTax</td>
+                        <td class="cc-align-right">@item.Quantity</td>
+                        <td class="cc-align-right">@item.SubTotalExclTax</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* ================= TERMS OF SERVICE ================= *@
+    @if (string.IsNullOrEmpty(Model.ConfirmModel.MinOrderTotalWarning) && Model.ConfirmModel.TermsOfServiceOnOrderConfirmPage)
+    {
+        <div class="cc-confirm-terms-of-service">
+            <input id="termsofservice" type="checkbox" name="termsofservice" />
+            <label for="termsofservice">@await localizationService.GetResourceAsync("Checkout.TermsOfService.IAccept")</label>
+            <a class="read" id="read-terms" href="@await NopUrl.RouteTopicUrlAsync("conditionsofuse")" target="_blank">
+                @await localizationService.GetResourceAsync("Checkout.TermsOfService.Read")
+            </a>
+        </div>
+    }
+
+    @* ================= BOTTOM ROW: SPECIAL INSTRUCTIONS  |  ORDER SUMMARY ================= *@
+    <div class="cc-confirm-bottom-grid">
+
+        <div class="cc-confirm-panel">
+            <label class="cc-confirm-field-label" for="cc-special-instructions">
+                @await localizationService.GetResourceAsync("CustomCheckout.SpecialInstructions")
+            </label>
+            <textarea id="cc-special-instructions" class="cc-confirm-textarea" maxlength="350"
+                      placeholder="@await localizationService.GetResourceAsync("CustomCheckout.SpecialInstructions.Placeholder")"></textarea>
+        </div>
+
+        <div class="cc-confirm-panel cc-confirm-order-summary-panel" id="cc-confirm-order-summary-panel">
+
+            <h2 class="cc-confirm-panel-title">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.Title")</h2>
+ 
+            <label class="cc-confirm-field-label">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.DiscountCode")</label>
+            <div class="cc-confirm-discount-row">
+                <input type="text" class="cc-confirm-text-input cc-confirm-discount-input" id="cc-confirm-discount-code"
+                       placeholder="@await localizationService.GetResourceAsync("CustomCart.OrderSummary.DiscountCodePlaceholder")"
+                       value="@Model.OrderSummary.DiscountCouponCode" />
+                <button type="button" class="cc-confirm-apply-btn" id="cc-confirm-apply-coupon">
+                    @await localizationService.GetResourceAsync("CustomCart.OrderSummary.ApplyCoupon")
+                </button>
+            </div>
+            <div class="cc-discount-message" id="cc-confirm-discount-message">
+                @if (Model.OrderSummary.DiscountApplied)
+                {
+                    <a href="#" id="cc-confirm-remove-coupon" class="cc-remove-coupon-link">@await localizationService.GetResourceAsync("CustomCart.OrderSummary.RemoveCoupon")</a>
+                }
+            </div>
+
+            <div class="cc-confirm-divider cc-confirm-divider-spaced"></div>
+
+            <div class="cc-confirm-summary-row">
+                <span>@await localizationService.GetResourceAsync("CustomCart.OrderSummary.SubTotal")</span>
+                <span>@Model.OrderSummary.SubTotalFormatted</span>
+            </div>
+            @if (Model.OrderSummary.DiscountApplied)
+            {
+                <div class="cc-confirm-summary-row" id="cc-confirm-summary-discount-row">
+                    <span>@await localizationService.GetResourceAsync("CustomCart.OrderSummary.Discount")@(string.IsNullOrEmpty(Model.OrderSummary.DiscountCouponCode) ? "" : $" - {Model.OrderSummary.DiscountCouponCode}")</span>
+                    <span>-@Model.OrderSummary.DiscountAmountFormatted</span>
+                </div>
+            }
+            <div class="cc-confirm-summary-row">
+                <span>
+                    @await localizationService.GetResourceAsync("CustomCart.OrderSummary.ShippingFee")@(Model.OrderSummary.ShippingFeeIsTaxable ? ": T" : "")
+                </span>
+                <span>@Model.OrderSummary.ShippingFeeFormatted</span>
+            </div>
+            <div class="cc-confirm-summary-row">
+                <span>@await localizationService.GetResourceAsync("CustomCart.OrderSummary.TotalShipping")</span>
+                <span class="@(Model.OrderSummary.TotalShippingKnown ? "" : "cc-muted-value")">@Model.OrderSummary.TotalShippingFormatted</span>
+            </div>
+            <div class="cc-confirm-summary-row">
+                <span>@await localizationService.GetResourceAsync("CustomCart.OrderSummary.GstTax")</span>
+                <span>@Model.OrderSummary.GstTaxFormatted</span>
+            </div>
+
+            <div class="cc-confirm-divider cc-confirm-divider-spaced"></div>
+
+            <div class="cc-confirm-summary-row cc-confirm-summary-row-total">
+                <span>@await localizationService.GetResourceAsync("CustomCart.OrderSummary.Total")</span>
+                <span>@Model.OrderSummary.TotalFormatted</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
